@@ -22,7 +22,8 @@ The snapshot excludes:
 
 - `.git/` and all private development history
 - `.env.local`, migration environment files, credentials, and service accounts
-- `.firebaserc` (the original Firebase project binding)
+- Firebase project bindings, deployment configuration, rules, indexes, and the
+  obsolete legacy-lockdown test
 - `CLAUDE.md`, local agent state, captures, audit notes, and local databases
 - Internal business-model PRD and historical implementation plans/specs
 - The original screenshots, player avatar, login imagery, and original icons
@@ -30,7 +31,7 @@ The snapshot excludes:
 - Dependency folders, build output, generated workers, logs, and caches
 
 It keeps application code, tests, schema/SQL updates, public documentation,
-generic deny-all Firebase rules, issue/PR templates, and a secret-free CI build.
+issue/PR templates, and a secret-free CI build.
 The screenshot gallery is removed from the public landing-page copy so there
 are no missing screenshots or claims that replacement drawings are real UI.
 

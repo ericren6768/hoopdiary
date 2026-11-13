@@ -65,9 +65,9 @@ backend. No demo account or production data is included.
 | src/components / src/hooks | Reusable UI, camera, voice, wake lock, session state |
 | scripts / tests | Schema and SQL updates, tooling, Node test suites |
 
-Firebase is no longer an application dependency. Deny-all legacy Firebase rules
-are retained to prevent accidentally reopening old client access. Existing
-compatibility columns in the schema do not provide access to any old database.
+The public source uses Supabase and does not include Firebase deployment
+configuration, rules, indexes, or SDK dependencies. Existing compatibility
+columns in the schema do not provide access to any old database.
 
 ## Development checks
 

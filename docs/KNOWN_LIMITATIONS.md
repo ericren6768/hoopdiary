@@ -22,8 +22,9 @@ camera accuracy, or support for every browser.
 
 ## Verification baseline
 
-The local cleanup baseline passed 78 tests, TypeScript checking, and a Next.js
-production build. One obsolete test for removed migration code was deleted.
+The cleanup baseline passed TypeScript checking and a Next.js production build.
+The public suite now contains 77 tests after removal of the obsolete migration
+credential test and the private-project Firebase-lockdown test.
 
 Full-project ESLint has 14 existing errors in React effect/purity usage and
 explicit `any` types. It also reports existing warnings. Generated Workbox

@@ -20,8 +20,7 @@ const rootFiles = [
   '.gitignore', '.env.example', 'AGENTS.md', 'README.md',
   'LICENSE', 'NOTICE.md', 'CONTRIBUTING.md', 'SECURITY.md',
   'package.json', 'package-lock.json', 'tsconfig.json', 'next.config.ts',
-  'eslint.config.mjs', 'postcss.config.mjs', 'firebase.json',
-  'firestore.rules', 'firestore.indexes.json', 'storage.rules',
+  'eslint.config.mjs', 'postcss.config.mjs',
 ]
 const publicDocs = new Set([
   'docs/supabase-schema.md', 'docs/SELF_HOSTING.md', 'docs/KNOWN_LIMITATIONS.md',
@@ -29,6 +28,7 @@ const publicDocs = new Set([
 ])
 const rejected = new Set([
   '.github/workflows/supabase-keepalive.yml',
+  'tests/firebaseLegacyLockdown.test.ts',
   'public/icon-192.png', 'public/icon-512.png', 'public/login-hero.jpg',
   'public/file.svg', 'public/globe.svg', 'public/next.svg',
   'public/vercel.svg', 'public/window.svg',
