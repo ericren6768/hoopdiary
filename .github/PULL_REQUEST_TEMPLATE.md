@@ -13,4 +13,3 @@
 <!-- For database/auth changes, describe ownership and permission verification. -->
 
 ## Related issue
-
