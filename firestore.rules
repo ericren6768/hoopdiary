@@ -1,0 +1,11 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Firestore is no longer used by the app after the Supabase migration.
+    // Keep client access closed if these legacy Firebase rules are deployed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

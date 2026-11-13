@@ -1,0 +1,11 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Firebase Storage is no longer used by the app after the Supabase migration.
+    // Keep client access closed if these legacy Firebase rules are deployed.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

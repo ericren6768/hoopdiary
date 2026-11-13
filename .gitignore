@@ -1,0 +1,75 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# migration credentials
+scripts/service-account.json
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# PWA generated files (workbox only — sw.js is manual)
+/public/workbox-*.js
+/public/sw.js.map
+/public/workbox-*.js.map
+.claude/
+.superpowers/
+ruvector.db
+
+# Local agent state, captures, audit notes, and release packages
+/.agents/
+/.codegraph/
+/.codex-screenshots/
+/.private/
+/dist/
+/release/
+*.db-wal
+*.db-shm
+
+# Credentials and database exports
+*service-account*.json
+*serviceAccount*.json
+*credentials*.json
+*.key
+*.p12
+*.pfx
+*.sql.gz
+*.dump
+*.backup
+/backups/

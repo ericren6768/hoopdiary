@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a reproducible problem with HoopDiary
+body:
+  - type: markdown
+    attributes:
+      value: "For vulnerabilities, follow SECURITY.md. Never include credentials or real player data."
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Describe the actual behavior and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Use fictional data and your own test account.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version, browser, and device
+      placeholder: "Commit/version, browser version, OS, physical phone or emulation"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Redacted logs or screenshots
+      description: Remove names, email addresses, tokens, avatars, and share links.

@@ -1,0 +1,17 @@
+ALTER TABLE public.injuries
+ALTER COLUMN id DROP DEFAULT;
+
+ALTER TABLE public.injuries
+ALTER COLUMN id TYPE TEXT USING id::text;
+
+ALTER TABLE public.injuries
+ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+
+ALTER TABLE public.injuries
+ADD COLUMN IF NOT EXISTS severity TEXT NOT NULL DEFAULT 'Light',
+ADD COLUMN IF NOT EXISTS rest_days SMALLINT NOT NULL DEFAULT 0,
+ADD COLUMN IF NOT EXISTS resolved BOOLEAN NOT NULL DEFAULT FALSE,
+ADD COLUMN IF NOT EXISTS resolved_date DATE;
+
+CREATE INDEX IF NOT EXISTS idx_injuries_user_date
+ON public.injuries(user_id, date DESC);
