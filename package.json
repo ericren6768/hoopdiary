@@ -1,6 +1,6 @@
 {
 	"name": "hoopdiary-web",
-	"version": "2026.1218.188",
+	"version": "2026.1218.189",
 	"private": true,
 	"scripts": {
 		"dev": "next dev",
