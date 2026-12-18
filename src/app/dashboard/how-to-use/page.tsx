@@ -15,7 +15,7 @@ const GUIDE_ITEMS: GuideItem[] = [
     icon: <BallIcon />,
     title: 'How to Track Shots',
     content: [
-      'Tap "NEW GAME" on the Home screen. First select or create a season, then enter the opponent name and game date.',
+      'Tap "NEW GAME" on the Home screen. Enter the opponent, check the date and season, then tap Start Game.',
       'You can enter a past date to log games you already played — great for catching up on old records.',
       'During the game, tap the shot chart to place a shot — tap where on the court you took it.',
       'Choose 2PT, 3PT, or FT, then mark it as a Make or Miss.',
@@ -91,7 +91,7 @@ export default function HowToUsePage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <h1 className="text-2xl font-black text-white">How to Use HoopDiary</h1>
-        <button onClick={() => router.back()} className="p-2 rounded-xl" style={{ background: '#1a1a1a', color: '#888' }}>
+        <button onClick={() => router.back()} aria-label="Close" className="hd-tap p-2 rounded-xl" style={{ background: '#1a1a1a', color: '#888' }}>
           <CloseIcon />
         </button>
       </div>

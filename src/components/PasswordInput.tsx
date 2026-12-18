@@ -38,7 +38,7 @@ export default function PasswordInput({
         type="button"
         onClick={() => setVisible(v => !v)}
         aria-label={visible ? 'Hide password' : 'Show password'}
-        className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full transition-colors"
+        className="hd-tap absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full transition-colors"
         style={{ color: visible ? '#ff9159' : 'rgba(255,255,255,0.45)' }}
       >
         {visible ? <EyeOffIcon /> : <EyeIcon />}

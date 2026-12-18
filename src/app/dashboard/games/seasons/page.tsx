@@ -79,11 +79,11 @@ export default function SeasonsPage() {
 
       {/* Header */}
       <div className="relative flex items-center justify-center px-4 pt-14 pb-4">
-        <button onClick={() => router.back()} className="absolute left-4" style={{ color: '#fff' }}>
+        <button onClick={() => router.back()} aria-label="Back" className="hd-tap absolute left-4" style={{ color: '#fff' }}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="15 18 9 12 15 6" /></svg>
         </button>
         <h1 className="text-xl font-black text-white">Seasons</h1>
-        <button onClick={() => router.push('/dashboard/games/seasons/edit')} className="absolute right-4" style={{ color: '#fff' }}>
+        <button onClick={() => router.push('/dashboard/games/seasons/edit')} aria-label="New season" className="hd-tap absolute right-4" style={{ color: '#fff' }}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </button>
       </div>
@@ -94,7 +94,7 @@ export default function SeasonsPage() {
         {seasons.length === 0 && (
           <div className="flex flex-col items-center py-20 gap-3">
             <TrophyIcon color="#333" size={48} />
-            <p className="text-sm" style={{ color: '#444' }}>No seasons yet. Tap + to create one.</p>
+            <p className="text-sm" style={{ color: 'var(--hd-subtle)' }}>No seasons yet. Tap + to create one.</p>
           </div>
         )}
         {sortedSeasons.map(s => {
@@ -118,7 +118,7 @@ export default function SeasonsPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="font-black text-white" style={{ fontSize: 15 }}>{s}</p>
-                    {isActive && <span className="text-[11px] font-black px-2 py-0.5 rounded-md tracking-wider" style={{ background: 'rgba(255,145,89,0.15)', color: ACCENT }}>ACTIVE</span>}
+                    {isActive && <span className="text-xs font-black px-2 py-0.5 rounded-md tracking-wider" style={{ background: 'rgba(255,145,89,0.15)', color: ACCENT }}>ACTIVE</span>}
                   </div>
                   {(m.teamName || m.jerseyNumber) && (
                     <p className="truncate mt-0.5" style={{ fontSize: 12, color: '#888' }}>
@@ -127,20 +127,20 @@ export default function SeasonsPage() {
                   )}
                   <div className="mt-1 space-y-1">
                     {(dateRange || hasScored) && (
-                      <p className="flex items-center gap-2 flex-wrap" style={{ fontSize: 11, color: '#666' }}>
+                      <p className="flex items-center gap-2 flex-wrap" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>
                         {dateRange && <span>{dateRange}</span>}
-                        {dateRange && hasScored && <span style={{ color: '#333' }}>·</span>}
+                        {dateRange && hasScored && <span style={{ color: 'var(--hd-subtle)' }}>·</span>}
                         {hasScored && (
                           <span className="inline-flex items-center gap-1.5">
                             <span className="font-black" style={{ color: '#4caf50' }}>{w}W</span>
-                            <span className="font-black" style={{ color: '#ef5350' }}>{l}L</span>
+                            <span className="font-black" style={{ color: '#f87171' }}>{l}L</span>
                           </span>
                         )}
                       </p>
                     )}
-                    <p className="flex items-center gap-2 flex-wrap" style={{ fontSize: 11, color: '#888' }}>
+                    <p className="flex items-center gap-2 flex-wrap" style={{ fontSize: 12, color: '#888' }}>
                       <span>{count} game{count !== 1 ? 's' : ''}</span>
-                      <span style={{ color: '#333' }}>·</span>
+                      <span style={{ color: 'var(--hd-subtle)' }}>·</span>
                       <span>{pts} pts</span>
                     </p>
                   </div>
@@ -149,7 +149,8 @@ export default function SeasonsPage() {
               <div className="flex items-center gap-0.5 flex-shrink-0">
                 <button
                   onClick={() => router.push(`/dashboard/games/seasons/edit?key=${encodeURIComponent(s)}`)}
-                  className="w-8 h-8 flex items-center justify-center" style={{ color: '#60a5fa' }}>
+                  aria-label={`Edit ${s}`}
+                  className="w-11 h-11 flex items-center justify-center" style={{ color: 'var(--hd-muted)' }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                 </button>
               </div>

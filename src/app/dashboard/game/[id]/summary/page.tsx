@@ -132,7 +132,7 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
         setEditOppNotes(g.opponentNotes ?? '')
         setEditVideo(g.videoUrl ?? '')
         setEditRating(g.gameRating ?? null)
-        setSeasonGames(all.filter(x => x.id !== g.id && (g.season ? x.season === g.season : !x.season)))
+        setSeasonGames(all.filter(x => x.id !== g.id && !x.scheduled && (g.season ? x.season === g.season : !x.season)))
         if (g.season) {
           const meta = getSeasonMeta()
           setTeamName(meta[g.season]?.teamName ?? null)
@@ -280,7 +280,8 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
     setActionsError('')
     try {
       const updated: GameRecord = { ...game, shots: editShots }
-      await upsertGame(updated)
+      const keptIds = new Set(editShots.map(s => s.id))
+      await upsertGame(updated, game.shots.filter(s => !keptIds.has(s.id)).map(s => s.id))
       setGame(updated)
       setActionsOpen(false)
     } catch {
@@ -334,7 +335,7 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
   const dateStr = new Date(game.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
   const isWin   = !!(game.myTeamScore && game.opponentScore && Number(game.myTeamScore) > Number(game.opponentScore))
   const isLoss  = !!(game.myTeamScore && game.opponentScore && Number(game.myTeamScore) < Number(game.opponentScore))
-  const resultColor = isWin ? '#4ade80' : isLoss ? '#ff7351' : '#ff9159'
+  const resultColor = isWin ? '#4ade80' : isLoss ? '#f87171' : '#fff'
   const heroBg  = isWin
     ? 'linear-gradient(150deg, #051a09 0%, #141414 55%, #0d0d0d 100%)'
     : isLoss
@@ -343,7 +344,7 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
   const heroGlow = isWin
     ? 'rgba(74,222,128,0.18)'
     : isLoss
-    ? 'rgba(255,115,81,0.18)'
+    ? 'rgba(248,113,113,0.18)'
     : 'rgba(255,115,35,0.22)'
 
   const QUARTERS: Quarter[] = [1, 2, 3, 4, 'OT']
@@ -406,15 +407,15 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
         <div className="relative px-5 pt-14 pb-6">
           {/* Nav row */}
           <div className="flex items-center justify-between mb-5">
-            <button onClick={() => router.back()} aria-label="Back" style={{ color: '#fff' }}>
+            <button className="hd-tap" onClick={() => router.back()} aria-label="Back" style={{ color: '#fff' }}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                 <polyline points="15 18 9 12 15 6" />
               </svg>
             </button>
-            <p className="font-black tracking-widest" style={{ fontSize: 11, color: resultColor }}>
+            <p className="font-black tracking-widest" style={{ fontSize: 12, color: resultColor }}>
               {isWin ? 'VICTORY' : isLoss ? 'DEFEAT' : 'GAME SUMMARY'}
             </p>
-            <button onClick={() => setShareOpen(true)} aria-label="Share game" style={{ color: '#ff9159' }}>
+            <button onClick={() => setShareOpen(true)} aria-label="Share game" className="hd-tap" style={{ color: '#ff9159' }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
                 <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
@@ -427,43 +428,43 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
             <div className="flex items-center justify-center gap-5 mb-3">
               <div className="flex flex-col items-center">
                 <span className="font-black leading-none" style={{ fontSize: 80, color: resultColor, letterSpacing: -3 }}>{game.myTeamScore}</span>
-                <span className="font-black tracking-wider mt-1" style={{ fontSize: 10, color: resultColor, opacity: 0.55 }}>
+                <span className="font-black tracking-wider mt-1" style={{ fontSize: 12, color: resultColor }}>
                   {(teamName ?? 'YOUR TEAM').toUpperCase()}
                 </span>
               </div>
-              <span className="font-black" style={{ fontSize: 28, color: '#2a2a2a' }}>—</span>
+              <span className="font-black" style={{ fontSize: 28, color: 'var(--hd-subtle)' }}>–</span>
               <div className="flex flex-col items-center">
-                <span className="font-black leading-none" style={{ fontSize: 80, color: isWin ? '#ff7351' : isLoss ? '#4ade80' : 'var(--hd-subtle)', letterSpacing: -3 }}>{game.opponentScore}</span>
-                <span className="font-black tracking-wider mt-1" style={{ fontSize: 10, color: isWin ? '#ff7351' : isLoss ? '#4ade80' : 'var(--hd-subtle)', opacity: 0.55 }}>
+                <span className="font-black leading-none" style={{ fontSize: 80, color: 'var(--hd-muted)', letterSpacing: -3 }}>{game.opponentScore}</span>
+                <span className="font-black tracking-wider mt-1" style={{ fontSize: 12, color: 'var(--hd-muted)' }}>
                   {(game.name ?? 'OPPONENT').toUpperCase()}
                 </span>
               </div>
             </div>
           ) : (
             <div className="flex items-baseline justify-center gap-2 mb-3">
-              <span className="font-black leading-none" style={{ fontSize: 88, color: '#ff9159', letterSpacing: -4 }}>{fullScore}</span>
+              <span className="font-black leading-none" style={{ fontSize: 88, color: '#fff', letterSpacing: -4 }}>{fullScore}</span>
               <div className="pb-1">
-                <p className="font-black tracking-widest" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>PTS</p>
+                <p className="font-black tracking-widest" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>PTS</p>
               </div>
             </div>
           )}
 
           {/* Season · Date */}
-          <p className="text-center mb-4" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>
-            {game.season && <><span className="font-black" style={{ color: '#ff9159', opacity: 0.7 }}>{game.season}</span><span> · </span></>}
+          <p className="text-center mb-4" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>
+            {game.season && <><span className="font-black">{game.season}</span><span> · </span></>}
             {dateStr}
           </p>
 
           {/* Mini stats: PTS | MIN | FG% */}
           <div className="flex rounded-2xl overflow-hidden" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)' }}>
             <div className="flex-1 py-3 text-center">
-              <p className="font-black" style={{ fontSize: 22, color: '#ff9159' }}>{fullScore}</p>
-              <p className="font-black tracking-widest mt-0.5" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>PTS</p>
+              <p className="font-black" style={{ fontSize: 22, color: '#fff' }}>{fullScore}</p>
+              <p className="font-black tracking-widest mt-0.5" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>PTS</p>
             </div>
             <div style={{ width: 1, background: 'rgba(255,255,255,0.05)' }} />
             <div className="flex-1 py-3 text-center">
-              <p className="font-black" style={{ fontSize: 22, color: '#60a5fa' }}>{fgA > 0 ? `${fgPct}%` : '—'}</p>
-              <p className="font-black tracking-widest mt-0.5" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>FG%</p>
+              <p className="font-black" style={{ fontSize: 22, color: '#fff' }}>{fgA > 0 ? `${fgPct}%` : '—'}</p>
+              <p className="font-black tracking-widest mt-0.5" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>FG%</p>
             </div>
           </div>
 
@@ -479,10 +480,10 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
                     aria-pressed={sel}
                     className="flex-1 flex flex-col items-center py-2.5 rounded-xl transition-all"
                     style={{ background: has ? (sel ? resultColor : 'rgba(255,255,255,0.06)') : 'rgba(255,255,255,0.02)', border: `1px solid ${has ? (sel ? resultColor : 'rgba(255,255,255,0.1)') : 'rgba(255,255,255,0.03)'}` }}>
-                    <span className="font-black" style={{ fontSize: 11, color: has ? (sel ? '#000' : 'var(--hd-muted)') : '#2a2a2a' }}>
+                    <span className="font-black" style={{ fontSize: 12, color: has ? (sel ? '#000' : 'var(--hd-muted)') : 'var(--hd-subtle)' }}>
                       {q === 'OT' ? 'OT' : `Q${q}`}
                     </span>
-                    <span className="font-black" style={{ fontSize: 18, color: has ? (sel ? '#000' : resultColor) : '#2a2a2a' }}>
+                    <span className="font-black" style={{ fontSize: 18, color: has ? (sel ? '#000' : resultColor) : 'var(--hd-subtle)' }}>
                       {has ? pts : '–'}
                     </span>
                   </button>
@@ -507,7 +508,7 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
             </div>
             <span
               className="text-xs font-black"
-              style={{ color: gameFeelStatus === 'error' ? '#ff7351' : gameFeelStatus === 'saved' ? '#4ade80' : 'var(--hd-muted)' }}
+              style={{ color: gameFeelStatus === 'error' ? '#f87171' : gameFeelStatus === 'saved' ? '#4ade80' : 'var(--hd-muted)' }}
             >
               {gameFeelStatusText}
             </span>
@@ -561,7 +562,7 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
                   </div>
                   <div style={{ position: 'absolute', top: 12, left: 12, display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(0,0,0,0.65)', borderRadius: 8, padding: '4px 10px' }}>
                     <svg width="14" height="10" viewBox="0 0 20 15" fill="none"><rect width="20" height="15" rx="3" fill="#ef4444"/><polygon points="8,3.5 8,11.5 15,7.5" fill="white"/></svg>
-                    <span style={{ fontSize: 11, fontWeight: 900, color: '#fff', letterSpacing: 1 }}>GAME FILM</span>
+                    <span style={{ fontSize: 12, fontWeight: 900, color: '#fff', letterSpacing: 1 }}>GAME FILM</span>
                   </div>
                 </button>
               )}
@@ -573,8 +574,8 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
         <div style={{ borderRadius: 18, background: '#141414', border: '1px solid rgba(255,255,255,0.06)', overflow: 'hidden' }}>
           <div className="flex items-center justify-between px-4 py-3.5">
             <p className="font-black text-white" style={{ fontSize: 14 }}>Shot Map</p>
-            <div className="flex items-center gap-2">
-              <button onClick={() => setShowHeatmap(v => !v)} aria-label="Toggle shot map heatmap" aria-pressed={showHeatmap} style={{ width: 64, height: 28, borderRadius: 14, border: `1.5px solid rgba(255,145,89,0.4)`, background: '#111', position: 'relative', flexShrink: 0, overflow: 'hidden' }}>
+            <div className="flex items-center gap-5">
+              <button onClick={() => setShowHeatmap(v => !v)} aria-label="Toggle shot map heatmap" aria-pressed={showHeatmap} className="hd-tap" style={{ width: 64, height: 28, borderRadius: 14, border: `1.5px solid rgba(255,145,89,0.4)`, background: '#111', position: 'relative', flexShrink: 0 }}>
                 <span style={{ position: 'absolute', width: 28, height: 20, borderRadius: 10, background: '#ff9159', top: '50%', transform: 'translateY(-50%)', left: showHeatmap ? 33 : 3, transition: 'left 0.2s ease', zIndex: 1 }} />
                 <span style={{ position: 'absolute', left: 0, top: 0, width: 32, height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
                   <span style={{ width: 6, height: 6, borderRadius: '50%', background: showHeatmap ? 'var(--hd-muted)' : '#000' }} />
@@ -583,7 +584,7 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
                   <svg width="11" height="11" viewBox="0 0 24 24" fill={showHeatmap ? '#000' : 'var(--hd-muted)'} stroke="none"><path d="M12 2C12 2 5 10.5 5 15a7 7 0 0 0 14 0C19 10.5 12 2 12 2z"/></svg>
                 </span>
               </button>
-              <button onClick={() => setShotMapOpen(v => !v)} aria-label={shotMapOpen ? 'Collapse shot map' : 'Expand shot map'} aria-expanded={shotMapOpen} style={{ color: 'var(--hd-muted)' }}>
+              <button onClick={() => setShotMapOpen(v => !v)} aria-label={shotMapOpen ? 'Collapse shot map' : 'Expand shot map'} aria-expanded={shotMapOpen} className="hd-tap" style={{ color: 'var(--hd-muted)' }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                   <polyline points={shotMapOpen ? '18 15 12 9 6 15' : '6 9 12 15 18 9'} />
                 </svg>
@@ -603,7 +604,7 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
           {/* Shooting */}
           <div className="px-4 pt-4 pb-4">
             <div className="flex items-center gap-2 mb-4">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" strokeWidth="2.2" strokeLinecap="round">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--hd-muted)" strokeWidth="2.2" strokeLinecap="round">
                 <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
               </svg>
               <p className="font-black text-white" style={{ fontSize: 13 }}>Shooting</p>
@@ -612,9 +613,9 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
             {/* 3 rings */}
             <div className="flex justify-around mb-4">
               {[
-                { label: 'FG',  makes: fgM,                 attempts: fgA,                    p: fgPct,    color: '#ff9159' },
-                { label: '3PT', makes: allStats['3PT'].make, attempts: allStats['3PT'].attempt, p: threePct, color: '#60a5fa' },
-                { label: 'FT',  makes: allStats.FT.make,     attempts: allStats.FT.attempt,     p: ftPct,    color: '#a78bfa' },
+                { label: 'FG',  makes: fgM,                 attempts: fgA,                    p: fgPct,    color: 'var(--hd-text)' },
+                { label: '3PT', makes: allStats['3PT'].make, attempts: allStats['3PT'].attempt, p: threePct, color: 'var(--hd-text)' },
+                { label: 'FT',  makes: allStats.FT.make,     attempts: allStats.FT.attempt,     p: ftPct,    color: 'var(--hd-text)' },
               ].map(({ label, makes, attempts, p, color }) => {
                 const r = 28, circ = 2 * Math.PI * r, dash = attempts > 0 ? (p / 100) * circ : 0
                 return (
@@ -629,7 +630,7 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
                         {attempts > 0 ? `${p}%` : '—'}
                       </text>
                     </svg>
-                    <p style={{ fontSize: 11, color: 'var(--hd-muted)' }}>{makes}/{attempts} {label}</p>
+                    <p style={{ fontSize: 12, color: 'var(--hd-muted)' }}>{makes}/{attempts} {label}</p>
                   </div>
                 )
               })}
@@ -638,20 +639,20 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
             {/* Zone breakdown */}
             <div className="flex rounded-xl overflow-hidden" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}>
               {[
-                { label: 'Paint',      makes: zPaintM,             attempts: paintShots.length,       color: '#ff7351' },
-                { label: 'Mid',        makes: zMidM,               attempts: midShots.length,          color: 'var(--hd-muted)'    },
-                { label: '3-Point',    makes: allStats['3PT'].make, attempts: allStats['3PT'].attempt,  color: '#60a5fa' },
-                { label: 'Free Throw', makes: allStats.FT.make,     attempts: allStats.FT.attempt,      color: '#a78bfa' },
+                { label: 'Paint',      makes: zPaintM,             attempts: paintShots.length,       color: 'var(--hd-text)' },
+                { label: 'Mid',        makes: zMidM,               attempts: midShots.length,          color: 'var(--hd-text)' },
+                { label: '3PT',    makes: allStats['3PT'].make, attempts: allStats['3PT'].attempt,  color: 'var(--hd-text)' },
+                { label: 'FT', makes: allStats.FT.make,     attempts: allStats.FT.attempt,      color: 'var(--hd-text)' },
               ].map(({ label, makes, attempts, color }, idx) => {
                 const p = attempts > 0 ? Math.round((makes / attempts) * 100) : null
                 return (
                   <div key={label} className="flex-1 flex flex-col items-center py-3"
                     style={{ borderLeft: idx > 0 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}>
-                    <p className="font-black" style={{ fontSize: 15, color: p !== null ? color : '#2a2a2a' }}>
+                    <p className="font-black" style={{ fontSize: 15, color: p !== null ? color : 'var(--hd-subtle)' }}>
                       {p !== null ? `${p}%` : '—'}
                     </p>
-                    <p style={{ fontSize: 11, color: 'var(--hd-subtle)', marginTop: 2 }}>{makes}/{attempts}</p>
-                    <p className="font-black tracking-widest" style={{ fontSize: 11, color: 'var(--hd-muted)', marginTop: 1 }}>{label.toUpperCase()}</p>
+                    <p style={{ fontSize: 12, color: 'var(--hd-subtle)', marginTop: 2 }}>{makes}/{attempts}</p>
+                    <p className="font-black tracking-widest" style={{ fontSize: 12, color: 'var(--hd-muted)', marginTop: 1 }}>{label.toUpperCase()}</p>
                   </div>
                 )
               })}
@@ -663,24 +664,24 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
           {/* Playmaking */}
           <div className="px-4 pt-4 pb-4">
             <div className="flex items-center gap-2 mb-4">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" strokeWidth="2" strokeLinecap="round">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--hd-muted)" strokeWidth="2" strokeLinecap="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               </svg>
               <p className="font-black text-white" style={{ fontSize: 13 }}>Playmaking & Defense</p>
             </div>
             <div className="flex">
               {[
-                { label: 'AST',    value: allStats.AST, color: '#4ade80' },
-                { label: 'TO',     value: allStats.TO,  color: '#ff7351' },
-                { label: 'AST/TO', value: astTo,        color: '#ff9159' },
-                { label: 'STL',    value: allStats.STL, color: '#60a5fa' },
-                { label: 'BLK',    value: allStats.BLK, color: '#a78bfa' },
-                { label: 'REB',    value: totalReb,     color: '#fff'    },
+                { label: 'AST',    value: allStats.AST, color: 'var(--hd-text)' },
+                { label: 'TO',     value: allStats.TO,  color: 'var(--hd-text)' },
+                { label: 'AST/TO', value: astTo,        color: 'var(--hd-text)' },
+                { label: 'STL',    value: allStats.STL, color: 'var(--hd-text)' },
+                { label: 'BLK',    value: allStats.BLK, color: 'var(--hd-text)' },
+                { label: 'REB',    value: totalReb,     color: 'var(--hd-text)' },
               ].map(({ label, value, color }, i) => (
                 <div key={label} className="flex-1 flex flex-col items-center"
                   style={{ borderLeft: i > 0 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}>
                   <p className="font-black" style={{ fontSize: 20, color }}>{value}</p>
-                  <p className="font-black tracking-widest mt-0.5" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>{label}</p>
+                  <p className="font-black mt-0.5" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>{label}</p>
                 </div>
               ))}
             </div>
@@ -692,18 +693,18 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
           <div style={{ borderRadius: 18, background: '#141414', border: '1px solid rgba(255,255,255,0.06)', overflow: 'hidden' }}>
             <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
               <div className="flex items-center gap-2">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" strokeWidth="2.2" strokeLinecap="round">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--hd-muted)" strokeWidth="2.2" strokeLinecap="round">
                   <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
                 </svg>
-                <p className="font-black" style={{ fontSize: 13, color: '#a78bfa' }}>vs Season Average</p>
+                <p className="font-black" style={{ fontSize: 13, color: '#fff' }}>vs Season Average</p>
               </div>
-              <span style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>{seasonGames.length} games</span>
+              <span style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>{seasonGames.length} games</span>
             </div>
             <div className="px-4">
               <div className="flex items-center py-2" style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                 <div className="flex-1" />
-                <p className="w-16 text-center font-black text-white" style={{ fontSize: 11 }}>TODAY</p>
-                <p className="w-14 text-center font-black" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>AVG</p>
+                <p className="w-16 text-center font-black text-white" style={{ fontSize: 12 }}>TODAY</p>
+                <p className="w-14 text-center font-black" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>AVG</p>
                 <div className="w-20" />
               </div>
               {[
@@ -716,8 +717,8 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
                 const rounded = Math.round(diff * 10) / 10
                 const better  = diff > 0
                 const worse   = diff < 0
-                const pillBg  = better ? 'rgba(74,222,128,0.12)' : worse ? 'rgba(255,115,81,0.12)' : 'transparent'
-                const pillTxt = better ? '#4ade80' : worse ? '#ff7351' : 'var(--hd-muted)'
+                const pillBg  = better ? 'rgba(74,222,128,0.12)' : worse ? 'rgba(248,113,113,0.12)' : 'transparent'
+                const pillTxt = better ? '#4ade80' : worse ? '#f87171' : 'var(--hd-muted)'
                 const arrow   = better ? '↑' : worse ? '↓' : ''
                 const diffStr = rounded !== 0 ? `${arrow} ${rounded > 0 ? '+' : ''}${rounded}${unit}` : ''
                 return (
@@ -727,7 +728,7 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
                     <p className="w-14 text-center" style={{ fontSize: 13, color: 'var(--hd-muted)' }}>{avgStr}</p>
                     <div className="w-20 flex justify-end">
                       {diffStr && (
-                        <span className="font-black px-2.5 py-1 rounded-lg" style={{ fontSize: 11, background: pillBg, color: pillTxt }}>{diffStr}</span>
+                        <span className="font-black px-2.5 py-1 rounded-lg" style={{ fontSize: 12, background: pillBg, color: pillTxt }}>{diffStr}</span>
                       )}
                     </div>
                   </div>
@@ -742,32 +743,32 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
           {/* Edit — free */}
           <button onClick={() => { setEditError(''); setEditOpen(true) }}
             className="flex-1 flex flex-col items-center gap-2 py-4 rounded-2xl transition-opacity hover:opacity-80"
-            style={{ background: 'rgba(167,139,250,0.1)', border: '1px solid rgba(167,139,250,0.2)' }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            <span className="font-black" style={{ fontSize: 11, color: '#a78bfa' }}>Edit</span>
+            style={{ background: 'rgba(244,241,236,0.04)', border: '1px solid var(--hd-line)', color: 'var(--hd-text)' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <span className="font-black" style={{ fontSize: 12 }}>Edit</span>
           </button>
           <button onClick={() => { setSummaryError(''); setSummaryOpen(true) }}
             className="flex-1 flex flex-col items-center gap-2 py-4 rounded-2xl transition-opacity hover:opacity-80"
-            style={{ background: 'rgba(255,145,89,0.1)', border: '1px solid rgba(255,145,89,0.2)' }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff9159" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            style={{ background: 'rgba(244,241,236,0.04)', border: '1px solid var(--hd-line)', color: 'var(--hd-text)' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="9" y="2" width="6" height="4" rx="1"/>
               <path d="M9 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2h-2"/>
               <line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/>
             </svg>
-            <span className="font-black" style={{ fontSize: 11, color: '#ff9159' }}>Summary</span>
+            <span className="font-black" style={{ fontSize: 12 }}>Summary</span>
           </button>
           {/* Resume — free */}
           <button onClick={() => router.replace(`/dashboard/game/${id}`)}
             className="flex-1 flex flex-col items-center gap-2 py-4 rounded-2xl transition-opacity hover:opacity-80"
-            style={{ background: 'rgba(74,222,128,0.1)', border: '1px solid rgba(74,222,128,0.2)' }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="rgba(74,222,128,0.3)" stroke="#4ade80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            <span className="font-black" style={{ fontSize: 11, color: '#4ade80' }}>Resume</span>
+            style={{ background: 'rgba(244,241,236,0.04)', border: '1px solid var(--hd-line)', color: 'var(--hd-text)' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span className="font-black" style={{ fontSize: 12 }}>Resume</span>
           </button>
           <button onClick={() => { setMoveError(''); setMoveOpen(true) }}
             className="flex-1 flex flex-col items-center gap-2 py-4 rounded-2xl transition-opacity hover:opacity-80"
-            style={{ background: 'rgba(255,145,89,0.1)', border: '1px solid rgba(255,145,89,0.2)' }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff9159" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            <span className="font-black" style={{ fontSize: 11, color: '#ff9159' }}>Move</span>
+            style={{ background: 'rgba(244,241,236,0.04)', border: '1px solid var(--hd-line)', color: 'var(--hd-text)' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span className="font-black" style={{ fontSize: 12 }}>Move</span>
           </button>
         </div>
 
@@ -790,7 +791,7 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
                     <h2 className="text-2xl font-black text-white">Post-Game Summary</h2>
                     <p className="text-sm mt-0.5" style={{ color: 'var(--hd-muted)' }}>{filled} / 3 filled</p>
                   </div>
-                  <button onClick={() => setSummaryOpen(false)} aria-label="Close post-game summary" className="w-8 h-8 flex items-center justify-center rounded-full mt-1" style={{ background: '#222', color: 'var(--hd-muted)' }}>
+                  <button onClick={() => setSummaryOpen(false)} aria-label="Close post-game summary" className="hd-tap w-8 h-8 flex items-center justify-center rounded-full mt-1" style={{ background: '#222', color: 'var(--hd-muted)' }}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                   </button>
                 </div>
@@ -832,7 +833,7 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
                 <button onClick={saveSummary} disabled={summarySaving} className="w-full py-4 rounded-2xl font-black text-lg text-black" style={{ background: 'linear-gradient(135deg,#ff9159,#ff6535)', opacity: summarySaving ? 0.6 : 1 }}>
                   {summarySaving ? 'Saving…' : 'Save Summary'}
                 </button>
-                {summaryError && <p className="text-sm font-semibold text-center" style={{ color: '#ff7351' }}>{summaryError}</p>}
+                {summaryError && <p className="text-sm font-semibold text-center" style={{ color: '#f87171' }}>{summaryError}</p>}
               </div>
           </BottomSheet>
         )
@@ -850,7 +851,7 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
             <div className="px-5 pb-10 space-y-5">
               <div className="flex items-center justify-between py-2">
                 <h2 className="text-2xl font-black text-white">Edit Game</h2>
-                <button onClick={() => setEditOpen(false)} aria-label="Close edit game" className="w-8 h-8 flex items-center justify-center rounded-full" style={{ background: '#222', color: 'var(--hd-muted)' }}>
+                <button onClick={() => setEditOpen(false)} aria-label="Close edit game" className="hd-tap w-8 h-8 flex items-center justify-center rounded-full" style={{ background: '#222', color: 'var(--hd-muted)' }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
               </div>
@@ -928,8 +929,8 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
                       <span className="text-sm font-black" style={{ color: editResultLabel === 'W' ? '#4caf50' : editResultLabel === 'L' ? '#f44336' : 'var(--hd-subtle)' }}>{editResultLabel}</span>
                     </div>
                     <div className="flex-1">
-                      <p className="text-xs font-semibold mb-2 text-center" style={{ color: '#ff7351' }}>Opponent</p>
-                      <input value={editOppScore} onChange={e => setEditOppScore(e.target.value.replace(/\D/g, ''))} type="text" inputMode="numeric" pattern="[0-9]*" placeholder="—" className="no-number-spinner w-full py-3 rounded-xl text-2xl font-black focus:outline-none text-center" style={{ background: '#252525', color: '#ff7351' }} />
+                      <p className="text-xs font-semibold mb-2 text-center" style={{ color: '#f87171' }}>Opponent</p>
+                      <input value={editOppScore} onChange={e => setEditOppScore(e.target.value.replace(/\D/g, ''))} type="text" inputMode="numeric" pattern="[0-9]*" placeholder="—" className="no-number-spinner w-full py-3 rounded-xl text-2xl font-black focus:outline-none text-center" style={{ background: '#252525', color: '#f87171' }} />
                     </div>
                   </div>
                 </div>
@@ -942,10 +943,10 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
                 <button onClick={() => setEditOpen(false)} className="flex-1 py-4 rounded-2xl font-black" style={{ background: '#1a1a1a', color: 'var(--hd-muted)' }}>Cancel</button>
                 <button onClick={saveEdits} disabled={editSaving} className="flex-1 py-4 rounded-2xl font-black text-black" style={{ background: '#ff9159', opacity: editSaving ? 0.6 : 1 }}>{editSaving ? 'Saving…' : 'Save'}</button>
               </div>
-              {editError && <p className="text-sm font-semibold text-center" style={{ color: '#ff7351' }}>{editError}</p>}
+              {editError && <p className="text-sm font-semibold text-center" style={{ color: '#f87171' }}>{editError}</p>}
               <button onClick={() => { setEditOpen(false); setDeleteCountdown(2); setDeleteOpen(true) }} className="w-full flex items-center justify-center gap-2 py-2">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff7351" strokeWidth="2" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-                <span className="text-sm font-semibold" style={{ color: '#ff7351' }}>Delete Game</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                <span className="text-sm font-semibold" style={{ color: '#f87171' }}>Delete Game</span>
               </button>
             </div>
         </BottomSheet>
@@ -1005,16 +1006,16 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
                     <div key={shot.id} className="flex items-center gap-3 py-3.5" style={{ borderBottom: i < filtered.length - 1 ? '1px solid #111' : 'none' }}>
                       <span className="text-xs font-bold w-7 flex-shrink-0" style={{ color: 'var(--hd-muted)' }}>#{i+1}</span>
                       <span className="px-2.5 py-1 rounded-lg text-xs font-black flex-shrink-0" style={{ background: badge.bg, color: badge.text }}>{shot.type}</span>
-                      {scoring && <span className="text-sm font-semibold flex-shrink-0" style={{ color: shot.isMake ? '#4caf50' : '#ff7351' }}>{shot.isMake ? '✓ Made' : '✗ Miss'}</span>}
+                      {scoring && <span className="text-sm font-semibold flex-shrink-0" style={{ color: shot.isMake ? '#4caf50' : '#f87171' }}>{shot.isMake ? '✓ Made' : '✗ Miss'}</span>}
                       <div className="flex-1" />
                       {scoring && (
-                        <button onClick={() => toggleMake(shot.id)} aria-label={shot.isMake ? 'Mark shot as missed' : 'Mark shot as made'} className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: shot.isMake ? 'rgba(76,175,80,0.2)' : 'rgba(255,115,81,0.15)', border: `2px solid ${shot.isMake ? '#4caf50' : '#ff7351'}` }}>
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={shot.isMake ? '#4caf50' : '#ff7351'} strokeWidth="3" strokeLinecap="round">
+                        <button onClick={() => toggleMake(shot.id)} aria-label={shot.isMake ? 'Mark shot as missed' : 'Mark shot as made'} className="hd-tap w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: shot.isMake ? 'rgba(76,175,80,0.2)' : 'rgba(248,113,113,0.15)', border: `2px solid ${shot.isMake ? '#4caf50' : '#f87171'}` }}>
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={shot.isMake ? '#4caf50' : '#f87171'} strokeWidth="3" strokeLinecap="round">
                             {shot.isMake ? <polyline points="20 6 9 17 4 12"/> : <><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>}
                           </svg>
                         </button>
                       )}
-                      <button onClick={() => deleteShot(shot.id)} aria-label="Delete action" className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(244,67,54,0.1)' }}>
+                      <button onClick={() => deleteShot(shot.id)} aria-label="Delete action" className="hd-tap w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(244,67,54,0.1)' }}>
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f44336" strokeWidth="2" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
                       </button>
                     </div>
@@ -1026,7 +1027,7 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--hd-muted)" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                   <p className="text-xs" style={{ color: 'var(--hd-muted)' }}>To add shots, use Resume Game and select the quarter</p>
                 </div>
-                {actionsError && <p className="text-sm font-semibold text-center mb-3" style={{ color: '#ff7351' }}>{actionsError}</p>}
+                {actionsError && <p className="text-sm font-semibold text-center mb-3" style={{ color: '#f87171' }}>{actionsError}</p>}
                 <button onClick={saveActions} disabled={actionsSaving} className="w-full py-4 rounded-2xl font-black text-base text-black" style={{ background: '#ff9159', opacity: actionsSaving ? 0.6 : 1 }}>{actionsSaving ? 'Saving…' : 'Done'}</button>
               </div>
           </BottomSheet>
@@ -1059,7 +1060,7 @@ export default function GameSummaryPage({ params }: { params: Promise<{ id: stri
                 </div>
               )}
               <div className="space-y-2">
-                {moveError && <p className="text-sm font-semibold px-1 pb-1" style={{ color: '#ff7351' }}>{moveError}</p>}
+                {moveError && <p className="text-sm font-semibold px-1 pb-1" style={{ color: '#f87171' }}>{moveError}</p>}
                 {seasonsList.length === 0 ? (
                   <p className="text-sm text-center py-4" style={{ color: 'var(--hd-muted)' }}>No seasons found.</p>
                 ) : seasonsList.map(s => {

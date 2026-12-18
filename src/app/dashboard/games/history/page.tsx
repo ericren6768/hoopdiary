@@ -7,7 +7,7 @@ import { getGames, loadSeasonData, getSeasonsList, getActiveSeason, upsertGame, 
 import ShotChart from '@/components/ShotChart'
 import { GameRecord, getGameSummary } from '@/types/game'
 import { getSupabase, getSessionToken } from '@/lib/supabase'
-import { BasketballIcon, LockIcon } from '@/components/AppIcons'
+import { BasketballIcon } from '@/components/AppIcons'
 
 function fmtDateShort(ts: number) {
   const d = new Date(ts)
@@ -273,7 +273,7 @@ function HistoryContent() {
 
       {/* Header */}
       <div className="relative flex items-center justify-center px-4 pt-14 pb-4">
-        <button onClick={() => router.back()} aria-label="Back" className="absolute left-4" style={{ color: '#fff' }}>
+        <button onClick={() => router.back()} aria-label="Back" className="hd-tap absolute left-4" style={{ color: '#fff' }}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
             <polyline points="15 18 9 12 15 6" />
           </svg>
@@ -301,7 +301,7 @@ function HistoryContent() {
               {season}
             </p>
             {currentMeta?.teamName && (
-              <p className="truncate mt-0.5" style={{ fontSize: 11, color: 'var(--hd-muted)' }}>
+              <p className="truncate mt-0.5" style={{ fontSize: 12, color: 'var(--hd-muted)' }}>
                 {currentMeta.jerseyNumber ? `#${currentMeta.jerseyNumber} · ` : ''}{currentMeta.teamName}
               </p>
             )}
@@ -332,7 +332,7 @@ function HistoryContent() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-black truncate" style={{ fontSize: 13, color: active ? '#ff9159' : '#ccc' }}>{s}</p>
-                    {m?.teamName && <p className="truncate" style={{ fontSize: 11, color: 'var(--hd-muted)' }}>{m.jerseyNumber ? `#${m.jerseyNumber} · ` : ''}{m.teamName}</p>}
+                    {m?.teamName && <p className="truncate" style={{ fontSize: 12, color: 'var(--hd-muted)' }}>{m.jerseyNumber ? `#${m.jerseyNumber} · ` : ''}{m.teamName}</p>}
                   </div>
                   {active && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff9159" strokeWidth="2.5" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>}
                 </button>
@@ -348,19 +348,22 @@ function HistoryContent() {
         {agg && (
           <div style={{ borderRadius: 18, background: '#141414', border: '1px solid rgba(255,255,255,0.06)', overflow: 'hidden' }}>
 
-            {/* Total pts + games + record */}
+            {/* Scoring + games + record */}
             <div className="flex items-center px-5 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
               <div className="flex-1">
-                <p className="font-black tracking-widest" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>TOTAL POINTS</p>
-                <p className="font-black leading-none mt-1" style={{ fontSize: 52, color: '#ff9159', letterSpacing: -2 }}>{agg.totalPts}</p>
+                <p className="font-black tracking-widest" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>TOTAL POINTS</p>
+                <p className="font-black leading-none mt-1" style={{ fontSize: 52, color: '#fff', letterSpacing: -2 }}>{agg.totalPts}</p>
+                <p className="mt-2 text-xs font-bold" style={{ color: 'var(--hd-muted)' }}>
+                  <span className="font-black text-white">{Math.round(agg.totalPts / displayed.length)}</span> points per game
+                </p>
               </div>
               <div className="text-right">
                 <p className="font-black" style={{ fontSize: 28, color: '#fff' }}>{displayed.length}</p>
-                <p className="font-black tracking-widest" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>GAMES</p>
+                <p className="font-black tracking-widest" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>GAMES</p>
                 {agg.scored > 0 && (
                   <div className="flex items-center gap-1.5 mt-1.5 justify-end">
-                    <span className="font-black px-2 py-0.5 rounded-md" style={{ fontSize: 11, background: 'rgba(76,175,80,0.12)', color: '#4caf50' }}>{agg.wins}W</span>
-                    <span className="font-black px-2 py-0.5 rounded-md" style={{ fontSize: 11, background: 'rgba(255,115,81,0.12)', color: '#ff7351' }}>{agg.losses}L</span>
+                    <span className="font-black px-2 py-0.5 rounded-md" style={{ fontSize: 12, background: 'rgba(76,175,80,0.12)', color: '#4caf50' }}>{agg.wins}W</span>
+                    <span className="font-black px-2 py-0.5 rounded-md" style={{ fontSize: 12, background: 'rgba(248,113,113,0.12)', color: '#f87171' }}>{agg.losses}L</span>
                   </div>
                 )}
               </div>
@@ -375,7 +378,7 @@ function HistoryContent() {
                 <div key={s.l} className="flex-1 py-3 text-center"
                   style={{ borderLeft: i > 0 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}>
                   <p className="font-black text-white" style={{ fontSize: 18 }}>{s.v}</p>
-                  <p className="font-black tracking-widest mt-0.5" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>{s.l}</p>
+                  <p className="font-black tracking-widest mt-0.5" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>{s.l}</p>
                 </div>
               ))}
             </div>
@@ -383,15 +386,15 @@ function HistoryContent() {
             {/* Shooting: 3PT% | 2PT% | FT% */}
             <div className="flex" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
               {[
-                { l: '3PT%', v: pctWhole(agg.stats['3PT'].make, agg.stats['3PT'].attempt), sub: `${agg.stats['3PT'].make}/${agg.stats['3PT'].attempt}`, c: '#ff9159' },
-                { l: '2PT%', v: pctWhole(agg.stats['2PT'].make, agg.stats['2PT'].attempt), sub: `${agg.stats['2PT'].make}/${agg.stats['2PT'].attempt}`, c: '#60a5fa' },
+                { l: '3PT%', v: pctWhole(agg.stats['3PT'].make, agg.stats['3PT'].attempt), sub: `${agg.stats['3PT'].make}/${agg.stats['3PT'].attempt}` },
+                { l: '2PT%', v: pctWhole(agg.stats['2PT'].make, agg.stats['2PT'].attempt), sub: `${agg.stats['2PT'].make}/${agg.stats['2PT'].attempt}` },
                 { l: 'FT%',  v: pctWhole(agg.stats['FT'].make,  agg.stats['FT'].attempt),  sub: `${agg.stats['FT'].make}/${agg.stats['FT'].attempt}`,  c: '#4ade80' },
               ].map((s, i) => (
                 <div key={s.l} className="flex-1 py-3 text-center"
                   style={{ borderLeft: i > 0 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}>
-                  <p className="font-black leading-none" style={{ fontSize: 20, color: s.c }}>{s.v}<span style={{ fontSize: 11 }}>%</span></p>
-                  <p className="font-black tracking-widest mt-0.5" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>{s.l}</p>
-                  <p style={{ fontSize: 11, color: 'var(--hd-muted)', marginTop: 1 }}>{s.sub}</p>
+                  <p className="font-black leading-none text-white" style={{ fontSize: 20 }}>{s.v}<span style={{ fontSize: 12 }}>%</span></p>
+                  <p className="font-black tracking-widest mt-0.5" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>{s.l}</p>
+                  <p style={{ fontSize: 12, color: 'var(--hd-muted)', marginTop: 1 }}>{s.sub}</p>
                 </div>
               ))}
             </div>
@@ -408,7 +411,7 @@ function HistoryContent() {
                 <div key={s.l} className="flex-1 text-center"
                   style={{ borderLeft: i > 0 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}>
                   <p className="font-black text-white" style={{ fontSize: 18 }}>{s.v}</p>
-                  <p className="font-black tracking-widest mt-0.5" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>{s.l}</p>
+                  <p className="font-black tracking-widest mt-0.5" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>{s.l}</p>
                 </div>
               ))}
             </div>
@@ -433,7 +436,7 @@ function HistoryContent() {
           <div style={{ borderRadius: 18, background: '#141414', border: '1px solid rgba(255,255,255,0.06)', overflow: 'hidden' }}>
             <div className="flex items-center justify-between px-4 pt-4 pb-3">
               <p className="font-black text-white" style={{ fontSize: 14 }}>Shot Chart</p>
-              <button onClick={() => setHeatmap(v => !v)} aria-label="Toggle shot chart heatmap" aria-pressed={heatmap} style={{ width: 64, height: 28, borderRadius: 14, border: '1.5px solid rgba(255,145,89,0.4)', background: '#111', position: 'relative', flexShrink: 0, overflow: 'hidden' }}>
+              <button onClick={() => setHeatmap(v => !v)} aria-label="Toggle shot chart heatmap" aria-pressed={heatmap} className="hd-tap" style={{ width: 64, height: 28, borderRadius: 14, border: '1.5px solid rgba(255,145,89,0.4)', background: '#111', position: 'relative', flexShrink: 0 }}>
                 <span style={{ position: 'absolute', width: 28, height: 20, borderRadius: 10, background: '#ff9159', top: '50%', transform: 'translateY(-50%)', left: heatmap ? 33 : 3, transition: 'left 0.2s ease', zIndex: 1 }} />
                 <span style={{ position: 'absolute', left: 0, top: 0, width: 32, height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
                   <span style={{ width: 6, height: 6, borderRadius: '50%', background: heatmap ? 'var(--hd-muted)' : '#000' }} />
@@ -454,13 +457,13 @@ function HistoryContent() {
           <div style={{ borderRadius: 18, background: '#141414', border: '1px solid rgba(255,255,255,0.06)', padding: '16px' }}>
             <div className="flex items-center justify-between mb-3">
               <p className="font-black text-white" style={{ fontSize: 14 }}>Scoring Trends</p>
-              <span className="font-black px-2.5 py-1 rounded-full" style={{ fontSize: 11, background: 'rgba(255,145,89,0.1)', color: '#ff9159', border: '1px solid rgba(255,145,89,0.2)' }}>Last 10</span>
+              <span className="font-black px-2.5 py-1 rounded-full" style={{ fontSize: 12, background: 'var(--hd-surface-soft)', color: 'var(--hd-muted)' }}>Last 10</span>
             </div>
             <div className="flex items-center gap-4 mb-3">
               {[{ c: '#ff9159', l: '3PT' }, { c: '#60a5fa', l: '2PT' }, { c: '#4ade80', l: 'FT' }].map(s => (
                 <div key={s.l} className="flex items-center gap-1.5">
                   <div className="w-2 h-2 rounded-full" style={{ background: s.c }} />
-                  <span style={{ fontSize: 11, color: 'var(--hd-muted)', fontWeight: 700 }}>{s.l}</span>
+                  <span style={{ fontSize: 12, color: 'var(--hd-muted)', fontWeight: 700 }}>{s.l}</span>
                 </div>
               ))}
             </div>
@@ -470,7 +473,7 @@ function HistoryContent() {
 
         {season && <div>
           <div className="flex items-center justify-between py-2">
-            <p className="font-black tracking-widest" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>GAMES</p>
+            <p className="font-black tracking-widest" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>GAMES</p>
             <p style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>{displayed.length} total</p>
           </div>
 
@@ -478,7 +481,7 @@ function HistoryContent() {
           {upcomingInSeason.length > 0 && (
             <div style={{ borderRadius: 18, background: '#141414', border: '1px solid rgba(255,255,255,0.06)', overflow: 'hidden', marginBottom: 8 }}>
               <div className="px-4 py-2.5" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                <p className="font-black tracking-widest" style={{ fontSize: 11, color: '#ff9159' }}>UPCOMING</p>
+                <p className="font-black tracking-widest" style={{ fontSize: 12, color: 'var(--hd-muted)' }}>UPCOMING</p>
               </div>
               {upcomingInSeason.map((g, idx) => {
                 const gd   = new Date(g.date)
@@ -489,19 +492,18 @@ function HistoryContent() {
                   <div key={g.id} className="flex items-center gap-3 px-4 py-3"
                     style={{ borderTop: idx > 0 ? '1px solid rgba(255,255,255,0.04)' : 'none', background: diff === 0 ? 'linear-gradient(90deg,rgba(255,145,89,0.05),transparent)' : 'transparent' }}>
                     <div className="flex-1 min-w-0">
-                      <p className="font-black tracking-widest" style={{ fontSize: 11, color: diff === 0 ? '#ff9159' : 'var(--hd-subtle)' }}>{dayLabel}</p>
+                      <p className="font-black tracking-widest" style={{ fontSize: 12, color: diff === 0 ? '#fff' : 'var(--hd-subtle)' }}>{dayLabel}</p>
                       <p className="font-black text-white truncate mt-0.5" style={{ fontSize: 14 }}>
-                        <span style={{ fontSize: 11, color: 'var(--hd-muted)', fontWeight: 600, marginRight: 3 }}>vs</span>
+                        <span style={{ fontSize: 12, color: 'var(--hd-muted)', fontWeight: 600, marginRight: 3 }}>vs</span>
                         {g.name.toUpperCase()}
                       </p>
                     </div>
                     <button
-                      aria-label={diff > 0 ? `Game starts in ${diff} days` : `Start game against ${g.name}`}
-                      onClick={async () => { if (diff <= 0) { await upsertGame({ ...g, scheduled: false }); router.push(`/dashboard/game/${g.id}?name=${encodeURIComponent(g.name)}&season=${encodeURIComponent(g.season ?? '')}`) } }}
-                      disabled={diff > 0}
-                      className="inline-flex items-center gap-1.5"
-                      style={{ padding: '6px 14px', borderRadius: 8, fontWeight: 900, fontSize: 12, background: diff <= 0 ? 'linear-gradient(135deg,#ff9159,#ff6535)' : 'rgba(255,255,255,0.04)', color: diff <= 0 ? '#000' : 'var(--hd-muted)', cursor: diff > 0 ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
-                      {diff > 0 ? <><LockIcon size={13} strokeWidth={2.2} /> {diff}d</> : '▶ Start'}
+                      aria-label={`Start game against ${g.name}`}
+                      onClick={async () => { if (diff > 0 && !window.confirm(`Start the game vs ${g.name} now? Its date will change to today.`)) return; await upsertGame({ ...g, date: diff > 0 ? Date.now() : g.date, scheduled: false }); router.push(`/dashboard/game/${g.id}?name=${encodeURIComponent(g.name)}&season=${encodeURIComponent(g.season ?? '')}`) }}
+                      className="hd-tap inline-flex items-center gap-1.5"
+                      style={{ padding: '6px 14px', borderRadius: 8, fontWeight: 900, fontSize: 12, background: diff <= 0 ? 'linear-gradient(135deg,#ff9159,#ff6535)' : 'rgba(255,255,255,0.04)', color: diff <= 0 ? '#000' : 'var(--hd-muted)', flexShrink: 0 }}>
+                      ▶ Start
                     </button>
                   </div>
                 )
@@ -526,7 +528,7 @@ function HistoryContent() {
                 const hasScore = g.myTeamScore !== undefined && g.opponentScore !== undefined
                 const won  = hasScore && Number(g.myTeamScore) > Number(g.opponentScore)
                 const lost = hasScore && Number(g.myTeamScore) < Number(g.opponentScore)
-                const resultColor = won ? '#4caf50' : lost ? '#ff7351' : 'var(--hd-muted)'
+                const resultColor = won ? '#4caf50' : lost ? '#f87171' : 'var(--hd-muted)'
 
                 return (
                   <button key={g.id} onClick={() => router.push(`/dashboard/game/${g.id}/summary`)}
@@ -535,15 +537,15 @@ function HistoryContent() {
                     <div className="w-1 self-stretch flex-shrink-0 mr-3 rounded-r-full" style={{ background: resultColor, minHeight: 36 }} />
                     <div className="flex-1 min-w-0">
                       <p className="font-black text-white truncate" style={{ fontSize: 14 }}>
-                        <span style={{ fontSize: 11, color: 'var(--hd-muted)', fontWeight: 600, marginRight: 3 }}>vs</span>
+                        <span style={{ fontSize: 12, color: 'var(--hd-muted)', fontWeight: 600, marginRight: 3 }}>vs</span>
                         {g.name || 'Game'}
                       </p>
-                      <p style={{ fontSize: 11, color: 'var(--hd-muted)', marginTop: 2 }}>{fmtDateShort(g.date)}</p>
+                      <p style={{ fontSize: 12, color: 'var(--hd-muted)', marginTop: 2 }}>{fmtDateShort(g.date)}</p>
                     </div>
                     {pts > 0 && (
                       <div className="flex-shrink-0 mx-3 text-right">
-                        <span className="font-black" style={{ color: '#ff9159', fontSize: 20 }}>{pts}</span>
-                        <span style={{ fontSize: 11, color: 'var(--hd-muted)', marginLeft: 2 }}>pts</span>
+                        <span className="font-black" style={{ color: '#fff', fontSize: 20 }}>{pts}</span>
+                        <span style={{ fontSize: 12, color: 'var(--hd-muted)', marginLeft: 2 }}>pts</span>
                       </div>
                     )}
                     {hasScore && (
@@ -551,10 +553,10 @@ function HistoryContent() {
                         <span className="font-black" style={{ fontSize: 12, color: resultColor }}>
                           {won ? 'W' : lost ? 'L' : 'D'} {g.myTeamScore}–{g.opponentScore}
                         </span>
-                        {fgPct && <p style={{ fontSize: 11, color: 'var(--hd-muted)', marginTop: 1 }}>{fgPct}</p>}
+                        {fgPct && <p style={{ fontSize: 12, color: 'var(--hd-muted)', marginTop: 1 }}>{fgPct}</p>}
                       </div>
                     )}
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2a2a2a" strokeWidth="2.5" strokeLinecap="round" className="flex-shrink-0 mr-1">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--hd-subtle)" strokeWidth="2.5" strokeLinecap="round" className="flex-shrink-0 mr-1">
                       <polyline points="9 18 15 12 9 6" />
                     </svg>
                   </button>
@@ -570,7 +572,7 @@ function HistoryContent() {
         <div className="fixed inset-0 z-50 flex flex-col" style={{ background: 'rgba(0,0,0,0.94)', maxWidth: 512, margin: '0 auto' }}>
           <div className="flex items-center justify-between px-5 pt-14 pb-4 flex-shrink-0">
             <p className="text-lg font-black text-white">Season Card</p>
-            <button onClick={() => setShowCard(false)} aria-label="Close season card" className="w-9 h-9 flex items-center justify-center rounded-full" style={{ background: 'rgba(255,255,255,0.07)' }}>
+            <button onClick={() => setShowCard(false)} aria-label="Close season card" className="hd-tap w-9 h-9 flex items-center justify-center rounded-full" style={{ background: 'rgba(255,255,255,0.07)' }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
           </div>

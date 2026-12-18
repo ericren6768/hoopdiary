@@ -11,13 +11,13 @@
   --hd-line-strong: rgba(244,241,236,0.14);
   --hd-text: #f4f1ec;
   --hd-muted: #a8a29a;
-  --hd-subtle: #7c756d;
-  --hd-faint: #5f5851;
+  --hd-subtle: #938c83;
+  --hd-faint: #938c83;
   --hd-accent: #ff9159;
   --hd-accent-strong: #ff6535;
   --hd-focus: rgba(255,145,89,0.48);
   --hd-success: #4ade80;
-  --hd-danger: #ff7351;
+  --hd-danger: #f87171;
   --hd-info: #60a5fa;
 }
 
@@ -48,6 +48,27 @@ body {
 
 a, button, input, textarea, select {
   -webkit-tap-highlight-color: transparent;
+  /* Pinch zoom stays available; fast repeated taps must not zoom the page. */
+  touch-action: manipulation;
+}
+
+/* iOS zooms into focused fields below 16px. */
+:is(input, textarea, select):is(.text-sm, .text-xs) {
+  font-size: 16px;
+}
+
+/* Gives small icon buttons a 44px touch area without changing the layout. */
+@layer components {
+  .hd-tap { position: relative; }
+  .hd-tap::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
 }
 
 button:not(:disabled),

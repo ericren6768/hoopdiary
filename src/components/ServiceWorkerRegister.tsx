@@ -98,7 +98,7 @@ export default function ServiceWorkerRegister() {
               <span style={{ color: '#ff9159' }}><BasketballIcon size={20} /></span>
               <p className="font-black text-white" style={{ fontSize: 13 }}>Install HoopDiary</p>
             </div>
-            <button onClick={dismiss} aria-label="Dismiss" style={{ color: '#444', lineHeight: 1, padding: '0 4px' }}><CloseIcon size={18} /></button>
+            <button onClick={dismiss} aria-label="Dismiss" style={{ color: 'var(--hd-subtle)', lineHeight: 1, padding: '0 4px' }}><CloseIcon size={18} /></button>
           </div>
           <div className="space-y-1.5" style={{ fontSize: 12, color: '#aaa' }}>
             <div className="flex items-center gap-2">
@@ -133,11 +133,11 @@ export default function ServiceWorkerRegister() {
         <span style={{ color: '#ff9159' }}><BasketballIcon size={24} /></span>
         <div className="flex-1 min-w-0">
           <p className="font-black text-white" style={{ fontSize: 13 }}>Install HoopDiary</p>
-          <p style={{ fontSize: 11, color: '#666' }}>Add to home screen as an app</p>
+          <p style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>Add to home screen as an app</p>
         </div>
         <button onClick={dismiss}
           aria-label="Dismiss"
-          style={{ color: '#444', lineHeight: 1, padding: '0 4px' }}><CloseIcon size={18} /></button>
+          style={{ color: 'var(--hd-subtle)', lineHeight: 1, padding: '0 4px' }}><CloseIcon size={18} /></button>
         <button onClick={handleInstall}
           className="font-black px-3 py-1.5 rounded-xl flex-shrink-0"
           style={{ background: '#ff9159', color: '#000', fontSize: 12 }}>

@@ -23,7 +23,7 @@ camera accuracy, or support for every browser.
 ## Verification baseline
 
 The cleanup baseline passed TypeScript checking and a Next.js production build.
-The public suite now contains 77 tests after removal of the obsolete migration
+The public suite now contains 88 tests after removal of the obsolete migration
 credential test and the private-project Firebase-lockdown test.
 
 Full-project ESLint has 14 existing errors in React effect/purity usage and

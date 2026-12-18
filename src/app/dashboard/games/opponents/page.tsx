@@ -83,7 +83,7 @@ export default function OpponentsPage() {
 
   if (loading || fetching) return (
     <div className="min-h-screen flex items-center justify-center" style={{ background: '#0d0d0d' }}>
-      <div className="w-8 h-8 border-4 rounded-full animate-spin" style={{ borderColor: '#60a5fa', borderTopColor: 'transparent' }} />
+      <div className="w-8 h-8 border-4 rounded-full animate-spin" style={{ borderColor: '#ff9159', borderTopColor: 'transparent' }} />
     </div>
   )
 
@@ -92,24 +92,24 @@ export default function OpponentsPage() {
       <div className="max-w-lg mx-auto">
 
         {/* ══ HERO ══════════════════════════════════════════════════════════ */}
-        <div className="relative overflow-hidden" style={{ background: 'linear-gradient(150deg, #050f1a 0%, #141414 55%, #0d0d0d 100%)' }}>
-          <div style={{ position: 'absolute', top: -80, right: -60, width: 300, height: 300, background: 'radial-gradient(circle, rgba(96,165,250,0.20) 0%, transparent 65%)', pointerEvents: 'none' }} />
-          <div style={{ position: 'absolute', bottom: -30, left: -30, width: 180, height: 180, background: 'radial-gradient(circle, rgba(96,165,250,0.07) 0%, transparent 70%)', pointerEvents: 'none' }} />
+        <div className="relative overflow-hidden" style={{ background: 'linear-gradient(150deg, #1c1a18 0%, #141414 55%, #0d0d0d 100%)' }}>
+          <div style={{ position: 'absolute', top: -80, right: -60, width: 300, height: 300, background: 'radial-gradient(circle, rgba(244,241,236,0.08) 0%, transparent 65%)', pointerEvents: 'none' }} />
+          <div style={{ position: 'absolute', bottom: -30, left: -30, width: 180, height: 180, background: 'radial-gradient(circle, rgba(244,241,236,0.03) 0%, transparent 70%)', pointerEvents: 'none' }} />
 
           <div className="relative px-5 pt-14 pb-6">
-            <button onClick={() => router.back()} aria-label="Back" className="absolute left-5 top-14" style={{ color: '#fff' }}>
+            <button onClick={() => router.back()} aria-label="Back" className="hd-tap absolute left-5 top-14" style={{ color: '#fff' }}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                 <polyline points="15 18 9 12 15 6" />
               </svg>
             </button>
 
-            <p className="font-black tracking-widest text-center mb-4" style={{ fontSize: 11, color: '#60a5fa' }}>OPPONENTS</p>
+            <p className="font-black tracking-widest text-center mb-4" style={{ fontSize: 12, color: 'var(--hd-muted)' }}>OPPONENTS</p>
 
             <div className="flex items-baseline justify-center gap-2 mb-5">
               <span className="font-black leading-none" style={{ fontSize: 88, color: '#fff', letterSpacing: -4 }}>{opponents.length}</span>
               <div className="pb-1">
-                <p className="font-black tracking-widest" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>TEAMS</p>
-                <p className="font-black tracking-widest" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>FACED</p>
+                <p className="font-black tracking-widest" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>TEAMS</p>
+                <p className="font-black tracking-widest" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>FACED</p>
               </div>
             </div>
 
@@ -117,15 +117,15 @@ export default function OpponentsPage() {
               <div className="flex gap-2 justify-center">
                 <div className="px-4 py-2 rounded-xl text-center" style={{ background: 'rgba(76,175,80,0.1)', border: '1px solid rgba(76,175,80,0.22)' }}>
                   <p className="font-black leading-none" style={{ fontSize: 22, color: '#4caf50' }}>{totalWins}</p>
-                  <p className="font-black tracking-widest" style={{ fontSize: 11, color: '#4caf50', opacity: 0.7 }}>WINS</p>
+                  <p className="font-black tracking-widest" style={{ fontSize: 12, color: '#4caf50' }}>WINS</p>
                 </div>
-                <div className="px-4 py-2 rounded-xl text-center" style={{ background: 'rgba(255,115,81,0.1)', border: '1px solid rgba(255,115,81,0.22)' }}>
-                  <p className="font-black leading-none" style={{ fontSize: 22, color: '#ff7351' }}>{totalLosses}</p>
-                  <p className="font-black tracking-widest" style={{ fontSize: 11, color: '#ff7351', opacity: 0.7 }}>LOSSES</p>
+                <div className="px-4 py-2 rounded-xl text-center" style={{ background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.22)' }}>
+                  <p className="font-black leading-none" style={{ fontSize: 22, color: '#f87171' }}>{totalLosses}</p>
+                  <p className="font-black tracking-widest" style={{ fontSize: 12, color: '#f87171' }}>LOSSES</p>
                 </div>
-                <div className="px-4 py-2 rounded-xl text-center" style={{ background: 'rgba(96,165,250,0.1)', border: '1px solid rgba(96,165,250,0.22)' }}>
-                  <p className="font-black leading-none" style={{ fontSize: 22, color: '#60a5fa' }}>{overallWinRate}%</p>
-                  <p className="font-black tracking-widest" style={{ fontSize: 11, color: '#60a5fa', opacity: 0.7 }}>WIN RATE</p>
+                <div className="px-4 py-2 rounded-xl text-center" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                  <p className="font-black leading-none" style={{ fontSize: 22, color: '#fff' }}>{overallWinRate}%</p>
+                  <p className="font-black tracking-widest" style={{ fontSize: 12, color: 'var(--hd-muted)' }}>WIN RATE</p>
                 </div>
               </div>
             )}
@@ -152,12 +152,12 @@ export default function OpponentsPage() {
                   return (
                     <button key={opt.key} onClick={() => setSortBy(opt.key)}
                       aria-pressed={active}
-                      className="flex-shrink-0 px-3.5 py-1.5 rounded-full font-black transition-all"
+                      className="flex-shrink-0 px-4 h-11 rounded-full font-black transition-all"
                       style={{
-                        fontSize: 11,
-                        background: active ? '#60a5fa' : '#141414',
+                        fontSize: 12,
+                        background: active ? '#ff9159' : '#141414',
                         color:      active ? '#000'    : 'var(--hd-muted)',
-                        border:     `1px solid ${active ? '#60a5fa' : '#222'}`,
+                        border:     `1px solid ${active ? '#ff9159' : '#222'}`,
                       }}>
                       {opt.label}
                     </button>
@@ -171,7 +171,7 @@ export default function OpponentsPage() {
                   const hasRecord = opp.scored > 0
                   const isWinning = opp.wins > opp.losses
                   const isLosing  = opp.losses > opp.wins
-                  const barColor  = isWinning ? '#4caf50' : isLosing ? '#ff7351' : 'var(--hd-muted)'
+                  const barColor  = isWinning ? '#4caf50' : isLosing ? '#f87171' : 'var(--hd-muted)'
 
                   return (
                     <button key={opp.name}
@@ -185,11 +185,11 @@ export default function OpponentsPage() {
                       <div className="flex-1 min-w-0">
                         <p className="font-black text-white truncate" style={{ fontSize: 15 }}>{opp.name}</p>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <p style={{ fontSize: 11, color: 'var(--hd-muted)' }}>{opp.games.length} game{opp.games.length !== 1 ? 's' : ''}</p>
+                          <p style={{ fontSize: 12, color: 'var(--hd-muted)' }}>{opp.games.length} game{opp.games.length !== 1 ? 's' : ''}</p>
                           {opp.avgPts > 0 && (
                             <>
-                              <span style={{ fontSize: 11, color: '#2a2a2a' }}>·</span>
-                              <p style={{ fontSize: 11, color: 'var(--hd-muted)' }}>avg {opp.avgPts} pts</p>
+                              <span style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>·</span>
+                              <p style={{ fontSize: 12, color: 'var(--hd-muted)' }}>avg {opp.avgPts} pts</p>
                             </>
                           )}
                         </div>
@@ -198,19 +198,19 @@ export default function OpponentsPage() {
                             <div style={{ width: 80, height: 3, borderRadius: 2, background: 'rgba(255,255,255,0.06)', overflow: 'hidden' }}>
                               <div style={{ width: `${opp.winRate}%`, height: '100%', background: barColor, borderRadius: 2 }} />
                             </div>
-                            <span className="font-black" style={{ fontSize: 11, color: barColor }}>{opp.winRate}%</span>
+                            <span className="font-black" style={{ fontSize: 12, color: barColor }}>{opp.winRate}%</span>
                           </div>
                         )}
                       </div>
 
                       {hasRecord && (
                         <div className="flex-shrink-0 flex items-center gap-1 mr-3">
-                          <span className="font-black px-2 py-0.5 rounded-md" style={{ fontSize: 11, background: 'rgba(76,175,80,0.12)', color: '#4caf50' }}>{opp.wins}W</span>
-                          <span className="font-black px-2 py-0.5 rounded-md" style={{ fontSize: 11, background: 'rgba(255,115,81,0.12)', color: '#ff7351' }}>{opp.losses}L</span>
+                          <span className="font-black px-2 py-0.5 rounded-md" style={{ fontSize: 12, background: 'rgba(76,175,80,0.12)', color: '#4caf50' }}>{opp.wins}W</span>
+                          <span className="font-black px-2 py-0.5 rounded-md" style={{ fontSize: 12, background: 'rgba(248,113,113,0.12)', color: '#f87171' }}>{opp.losses}L</span>
                         </div>
                       )}
 
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2a2a2a" strokeWidth="2.5" strokeLinecap="round" className="flex-shrink-0 mr-1">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--hd-subtle)" strokeWidth="2.5" strokeLinecap="round" className="flex-shrink-0 mr-1">
                         <polyline points="9 18 15 12 9 6" />
                       </svg>
                     </button>

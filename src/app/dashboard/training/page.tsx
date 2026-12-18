@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef, useSyncExternalStore } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
@@ -15,7 +15,11 @@ import {
   removeBuddy, loadBuddyProfiles, syncTrainingStats, sendBump, getSentCheersToday,
 } from '@/lib/buddies'
 import { getSupabase } from '@/lib/supabase'
-import { syncPlan, syncLog, hydrateFromCloud } from '@/lib/training'
+import {
+  adoptLegacyTrainingData, calcCurrentStreak, hydrateFromCloud, loadLogs, loadPlan, saveLogs, savePlan, syncLog, syncPlan,
+  type LogEntry,
+} from '@/lib/training'
+import { toDateKey } from '@/lib/dateKey'
 import {
   clearTrainingSessionDraft,
   createTrainingSessionDraft,
@@ -29,9 +33,6 @@ import {
   type TrainingSessionDraft,
   type TrainingSessionRecord,
 } from '@/lib/trainingSessions'
-import {
-  SHOOTING_VISION_TRAINING_MODULE,
-} from '@/lib/visionTraining'
 import {
   AssistIcon,
   BasketballIcon,
@@ -110,11 +111,8 @@ function plannedDrillToDrill(pd: PlannedDrill): Drill | null {
 }
 
 // ─── Storage helpers (localStorage) ──────────────────────────────────────────
-function toDateString(d: Date) {
-  return d.toISOString().slice(0, 10)
-}
 function todayString() {
-  return toDateString(new Date())
+  return toDateKey()
 }
 function getWeekDates(base: Date): Date[] {
   // Monday = index 0
@@ -126,14 +124,6 @@ function getWeekDates(base: Date): Date[] {
   })
 }
 
-function loadPlan(date: string): DailyPlan {
-  if (typeof window === 'undefined') return { date, drills: [] }
-  try { return JSON.parse(localStorage.getItem(`hd_plan_${date}`) ?? 'null') ?? { date, drills: [] } }
-  catch { return { date, drills: [] } }
-}
-function savePlan(plan: DailyPlan) {
-  localStorage.setItem(`hd_plan_${plan.date}`, JSON.stringify(plan))
-}
 function addDrill(date: string, drillId: string): DailyPlan {
   const plan = loadPlan(date)
   if (plan.drills.some(d => d.drillId === drillId)) return plan
@@ -159,39 +149,43 @@ function toggleDrill(date: string, drillId: string): DailyPlan {
   savePlan(plan); return plan
 }
 
-interface LogEntry { date: string; drillsCompleted: number; drillsTotal: number; totalMinutes: number }
-function loadLogs(): LogEntry[] {
-  try { return JSON.parse(localStorage.getItem('hd_training_logs') ?? '[]') } catch { return [] }
-}
-function saveLogs(logs: LogEntry[]) {
-  localStorage.setItem('hd_training_logs', JSON.stringify(logs.slice(0, 365)))
-}
 function calcTotals(logs: LogEntry[]): TrainingTotals {
   const totalSessions = logs.length
   const totalDrills = logs.reduce((s, l) => s + l.drillsCompleted, 0)
   const totalMinutes = logs.reduce((s, l) => s + l.totalMinutes, 0)
-  // Streak: consecutive days ending today
-  let streak = 0, bestStreak = 0, cur = 0
+  let bestStreak = 0, cur = 0
   const dateSet = new Set(logs.map(l => l.date))
   const d = new Date(); d.setHours(12)
   for (let i = 0; i < 365; i++) {
-    const ds = toDateString(d)
-    if (dateSet.has(ds)) { cur++; if (i === 0 || streak > 0) streak = cur }
-    else { bestStreak = Math.max(bestStreak, cur); cur = 0; if (i === 0) streak = 0 }
+    const ds = toDateKey(d)
+    if (dateSet.has(ds)) cur++
+    else { bestStreak = Math.max(bestStreak, cur); cur = 0 }
     bestStreak = Math.max(bestStreak, cur)
     d.setDate(d.getDate() - 1)
   }
-  return { totalSessions, totalDrills, totalMinutes, currentStreak: streak, bestStreak }
+  return { totalSessions, totalDrills, totalMinutes, currentStreak: calcCurrentStreak(dateSet), bestStreak }
 }
 function getLoggedDates(): Set<string> {
   return new Set(loadLogs().map(l => l.date))
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
+const noSubscription = () => () => {}
+
 export default function TrainingPage() {
+  // Today's date and the ?tab= value are only known in the browser, not in the prerendered HTML.
+  const isBrowser = useSyncExternalStore(noSubscription, () => true, () => false)
+  if (!isBrowser) return (
+    <div className="min-h-screen flex items-center justify-center" style={{ background: '#121212' }}>
+      <div className="w-8 h-8 border-4 rounded-full animate-spin" style={{ borderColor: '#ff9159', borderTopColor: 'transparent' }} />
+    </div>
+  )
+  return <TrainingContent />
+}
+
+function TrainingContent() {
   const { user } = useAuth()
   const [activeTab, setActiveTab] = useState<TabType>(() => {
-    if (typeof window === 'undefined') return 'plan'
     const tab = new URLSearchParams(window.location.search).get('tab') as TabType
     return tab && VISIBLE_TABS.includes(tab) ? tab : 'plan'
   })
@@ -241,6 +235,7 @@ export default function TrainingPage() {
 
   // ─── Load data ─────────────────────────────────────────────────────────────
   const reload = useCallback(() => {
+    if (user) adoptLegacyTrainingData(user.uid)
     const p = loadPlan(selectedDate)
     const lg = loadLogs()
     setPlan(p)
@@ -411,7 +406,7 @@ export default function TrainingPage() {
 
   // ─── Handlers ──────────────────────────────────────────────────────────────
   function handleDaySelect(d: Date) {
-    setSelectedDate(toDateString(d))
+    setSelectedDate(toDateKey(d))
   }
 
   function calcSessionsThisWeek(lg: LogEntry[]): number {
@@ -452,8 +447,8 @@ export default function TrainingPage() {
     const days = Math.min(Math.max(parseInt(repeatDays) || 0, 0), 30)
     const futurePlansToSync: DailyPlan[] = []
     for (let i = 1; i <= days; i++) {
-      const d = new Date(selectedDate); d.setDate(d.getDate() + i)
-      futurePlansToSync.push(addDrill(d.toISOString().slice(0, 10), drill.id))
+      const d = new Date(selectedDate + 'T12:00'); d.setDate(d.getDate() + i)
+      futurePlansToSync.push(addDrill(toDateKey(d), drill.id))
     }
     if (user && futurePlansToSync.length > 0) {
       Promise.all(futurePlansToSync.map(fp => syncPlan(user.uid, fp))).catch(() => {})
@@ -477,8 +472,8 @@ export default function TrainingPage() {
     const days = Math.min(Math.max(parseInt(repeatDays) || 0, 0), 30)
     const futurePlansToSync: DailyPlan[] = []
     for (let i = 1; i <= days; i++) {
-      const d = new Date(selectedDate); d.setDate(d.getDate() + i)
-      const fp = loadPlan(d.toISOString().slice(0, 10))
+      const d = new Date(selectedDate + 'T12:00'); d.setDate(d.getDate() + i)
+      const fp = loadPlan(toDateKey(d))
       if (!fp.drills.some(x => x.drillId === drillId)) {
         fp.drills.push({ ...pd, completed: false })
         savePlan(fp)
@@ -539,7 +534,7 @@ export default function TrainingPage() {
       {/* ── Header ── */}
       <div className="px-4 pt-6 pb-3 flex items-end justify-between">
         <div>
-          <p className="text-xs font-black tracking-widest mb-1" style={{ color: '#ff9159' }}>
+          <p className="text-xs font-black tracking-widest mb-1" style={{ color: 'var(--hd-muted)' }}>
             {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase()}
           </p>
           <h1 className="font-black text-white leading-none" style={{ fontSize: 28 }}>Training Arena</h1>
@@ -560,7 +555,7 @@ export default function TrainingPage() {
           return (
             <button key={tab} onClick={() => setActiveTab(tab)}
               aria-pressed={active}
-              className="flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-black tracking-widest border-b-2 -mb-px transition-colors"
+              className="flex-1 flex items-center justify-center gap-1.5 h-12 text-xs font-black tracking-widest border-b-2 -mb-px transition-colors"
               style={{ color: active ? '#ff9159' : 'var(--hd-muted)', borderColor: active ? '#ff9159' : 'transparent' }}>
               <Icon active={active} />
               {tab === 'plan' ? 'PLAN' : tab === 'history' ? 'HISTORY' : 'CREW'}
@@ -574,11 +569,11 @@ export default function TrainingPage() {
         <div className="no-scrollbar flex-1 flex flex-col overflow-auto">
           {/* Week navigator */}
           <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: '1px solid #1e1e1e' }}>
-            <button onClick={() => setWeekOffset(w => w - 1)} aria-label="Previous week" className="p-2" style={{ color: 'var(--hd-muted)' }}>
+            <button onClick={() => setWeekOffset(w => w - 1)} aria-label="Previous week" className="hd-tap p-2" style={{ color: 'var(--hd-muted)' }}>
               <ChevronLeft />
             </button>
             <span className="font-black text-white text-base">{weekLabel}</span>
-            <button onClick={() => setWeekOffset(w => Math.min(w + 1, 4))} aria-label="Next week" className="p-2" style={{ color: weekOffset >= 4 ? 'var(--hd-subtle)' : 'var(--hd-muted)' }} disabled={weekOffset >= 4}>
+            <button onClick={() => setWeekOffset(w => Math.min(w + 1, 4))} aria-label="Next week" className="hd-tap p-2" style={{ color: weekOffset >= 4 ? 'var(--hd-subtle)' : 'var(--hd-muted)' }} disabled={weekOffset >= 4}>
               <ChevronRight />
             </button>
           </div>
@@ -586,13 +581,13 @@ export default function TrainingPage() {
           {/* Day selector */}
           <div className="grid grid-cols-7 px-2 py-3" style={{ borderBottom: '1px solid #1a1a1a' }}>
             {weekDates.map((d, i) => {
-              const ds = toDateString(d)
+              const ds = toDateKey(d)
               const isSel = ds === selectedDate
               const isT   = ds === todayString()
               const logged = loggedDates.has(ds)
               return (
                 <button key={ds} onClick={() => handleDaySelect(d)} aria-pressed={isSel} aria-label={`Select ${d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}`} className="flex flex-col items-center gap-1.5 py-1">
-                  <span className="text-[10px] font-black tracking-widest" style={{ color: isSel ? '#ff9159' : 'var(--hd-muted)' }}>
+                  <span className="text-xs font-black tracking-widest" style={{ color: isSel ? '#ff9159' : 'var(--hd-muted)' }}>
                     {DAY_LABELS[i]}
                   </span>
                   <div className="w-9 h-9 rounded-full flex items-center justify-center"
@@ -601,7 +596,7 @@ export default function TrainingPage() {
                       border: isT && !isSel ? '1.5px solid rgba(255,145,89,0.5)' : 'none',
                       boxShadow: isSel ? '0 0 12px rgba(255,145,89,0.45)' : 'none',
                     }}>
-                    <span className="text-sm font-black" style={{ color: isSel ? '#fff' : isT ? '#ff9159' : 'var(--hd-muted)' }}>
+                    <span className="text-sm font-black" style={{ color: isSel ? '#000' : isT ? '#ff9159' : 'var(--hd-muted)' }}>
                       {d.getDate()}
                     </span>
                   </div>
@@ -618,7 +613,7 @@ export default function TrainingPage() {
             <div className="rounded-3xl p-4" style={{ background: 'linear-gradient(135deg, rgba(255,145,89,0.15), rgba(96,165,250,0.08))', border: '1px solid rgba(255,145,89,0.18)' }}>
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-xs font-black tracking-widest" style={{ color: '#ff9159' }}>TODAY&apos;S WORK</p>
+                  <p className="text-xs font-black tracking-widest" style={{ color: 'var(--hd-muted)' }}>TODAY&apos;S WORK</p>
                   <p className="font-black text-white mt-2" style={{ fontSize: 24, lineHeight: 1.08 }}>
                     {totalCount === 0
                       ? 'Pick a focus and start.'
@@ -645,7 +640,7 @@ export default function TrainingPage() {
                 ].map(item => (
                   <div key={item.label} className="rounded-2xl px-3 py-2 text-center" style={{ background: 'rgba(18,18,18,0.52)', border: '1px solid rgba(255,255,255,0.06)' }}>
                     <p className="font-black text-white leading-none" style={{ fontSize: 22 }}>{item.value}</p>
-                    <p className="font-black tracking-widest mt-1" style={{ fontSize: 9, color: 'var(--hd-subtle)' }}>{item.label.toUpperCase()}</p>
+                    <p className="font-black tracking-widest mt-1" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>{item.label.toUpperCase()}</p>
                   </div>
                 ))}
               </div>
@@ -683,39 +678,6 @@ export default function TrainingPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl p-4" style={{ background: '#181818', border: '1px solid rgba(96,165,250,0.22)' }}>
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-xs font-black tracking-widest" style={{ color: '#60a5fa' }}>VISION TRAINING</p>
-                  <p className="text-sm font-black text-white mt-1">{SHOOTING_VISION_TRAINING_MODULE.title}</p>
-                  <p className="text-xs mt-1" style={{ color: 'var(--hd-muted)' }}>
-                    {SHOOTING_VISION_TRAINING_MODULE.description}
-                  </p>
-                </div>
-                <span
-                  className="text-[10px] font-black tracking-widest px-2.5 py-1 rounded-full flex-shrink-0"
-                  style={{
-                    color: '#ff9159',
-                    background: 'rgba(255,145,89,0.1)',
-                    border: '1px solid rgba(255,145,89,0.25)',
-                  }}
-                >
-                  CALIBRATE
-                </span>
-              </div>
-              <Link
-                href={SHOOTING_VISION_TRAINING_MODULE.setupRoute}
-                className="mt-3 flex items-center justify-center rounded-2xl py-3 text-sm font-black active:opacity-80"
-                style={{
-                  background: 'rgba(255,145,89,0.1)',
-                  color: '#ff9159',
-                  border: '1px solid rgba(255,145,89,0.22)',
-                }}
-              >
-                CALIBRATE & START
-              </Link>
-            </div>
-
             {hasPausedSession && trainingDraft && (
               <div className="rounded-2xl p-4 flex items-center justify-between gap-3" style={{ background: '#181818', border: '1px solid rgba(255,145,89,0.24)' }}>
                 <div className="min-w-0">
@@ -738,34 +700,8 @@ export default function TrainingPage() {
               </div>
             )}
 
-            {/* Training goals */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-sm font-black text-white tracking-wider">TRAINING FOCUS</p>
-                <span className="text-[10px] font-black tracking-widest" style={{ color: 'var(--hd-subtle)' }}>PICK A LANE</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {TRAINING_GOALS.map(goal => (
-                  <button key={goal.label}
-                    type="button"
-                    onClick={() => { setFilterCat(goal.category); setAddOpen(true) }}
-                    className="text-left rounded-2xl p-3 active:opacity-80"
-                    style={{ background: '#181818', border: '1px solid #242424' }}>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ color: goal.color, background: `${goal.color}18`, border: `1px solid ${goal.color}33` }}>
-                        <CategoryIcon category={goal.category} size={18} />
-                      </span>
-                      <span className="text-[10px] font-black" style={{ color: goal.color }}>ADD</span>
-                    </div>
-                    <p className="font-black text-white mt-3" style={{ fontSize: 14 }}>{goal.label}</p>
-                    <p className="mt-0.5" style={{ fontSize: 11, color: 'var(--hd-muted)' }}>{goal.sub}</p>
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {/* Section header */}
-            <div className="flex items-center justify-between pt-1">
+            {(totalCount > 0 || !isToday) && <div className="flex items-center justify-between pt-1">
               <span className="text-sm font-black text-white tracking-wider">
                 {isToday ? "TODAY'S PLAN" : `${DAY_LABELS[(new Date(selectedDate + 'T12:00').getDay() + 6) % 7].toUpperCase()}'S PLAN`}
               </span>
@@ -775,7 +711,7 @@ export default function TrainingPage() {
                   <span className="text-xs font-black" style={{ color: progressPct === 1 ? '#4caf50' : 'var(--hd-muted)' }}>{completedCount}/{totalCount}</span>
                 </div>
               )}
-            </div>
+            </div>}
 
             {/* Progress bar */}
             {totalCount > 0 && (
@@ -786,12 +722,12 @@ export default function TrainingPage() {
             )}
 
             {/* Empty state */}
-            {totalCount === 0 && (
-              <div className="flex flex-col items-center justify-center py-16 gap-3">
+            {totalCount === 0 && !isToday && (
+              <div className="flex flex-col items-center justify-center py-6 gap-2">
                 <DumbbellIcon />
                 <p className="font-bold text-lg" style={{ color: 'var(--hd-muted)' }}>No training plan yet</p>
                 <p className="text-sm" style={{ color: 'var(--hd-subtle)' }}>
-                  {isPast ? 'No drills were logged for this day.' : 'Choose a focus above or build a custom plan.'}
+                  {isPast ? 'No drills were logged for this day.' : 'Choose a focus below or build a custom plan.'}
                 </p>
               </div>
             )}
@@ -823,18 +759,18 @@ export default function TrainingPage() {
                     </p>
                     <div className="flex items-center gap-2 mt-1">
                       {drill ? (
-                        <span className="text-[10px] font-black px-2 py-0.5 rounded-full"
+                        <span className="text-xs font-black px-2 py-0.5 rounded-full"
                           style={{ color: DIFFICULTY_COLOR[drill.difficulty], background: `${DIFFICULTY_COLOR[drill.difficulty]}18` }}>
                           {drill.difficulty.toUpperCase()}
                         </span>
                       ) : (
-                        <span className="text-[10px] font-black px-2 py-0.5 rounded-full" style={{ color: 'var(--hd-muted)', background: '#1e1e1e' }}>CUSTOM</span>
+                        <span className="text-xs font-black px-2 py-0.5 rounded-full" style={{ color: 'var(--hd-muted)', background: '#1e1e1e' }}>CUSTOM</span>
                       )}
-                      <span className="text-[11px]" style={{ color: 'var(--hd-muted)' }}>⏱ {drillDuration} min</span>
+                      <span className="text-xs" style={{ color: 'var(--hd-muted)' }}>⏱ {drillDuration} min</span>
                     </div>
                   </div>
                   {!isPast && (
-                    <button onClick={() => handleRemove(pd.drillId)} aria-label={`Remove ${drillName}`} className="p-1.5 flex-shrink-0" style={{ color: 'var(--hd-subtle)' }}>
+                    <button onClick={() => handleRemove(pd.drillId)} aria-label={`Remove ${drillName}`} className="hd-tap p-1.5 mr-2 flex-shrink-0" style={{ color: 'var(--hd-subtle)' }}>
                       <TrashIcon />
                     </button>
                   )}
@@ -842,7 +778,7 @@ export default function TrainingPage() {
                     <button onClick={() => handleToggle(pd.drillId)}
                       aria-label={`${pd.completed ? 'Mark incomplete' : 'Mark complete'}: ${drillName}`}
                       aria-pressed={pd.completed}
-                      className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-all"
+                      className="hd-tap w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-all"
                       style={{ border: `2px solid ${pd.completed ? '#4caf50' : 'rgba(255,255,255,0.12)'}`, background: pd.completed ? '#4caf50' : 'transparent', boxShadow: pd.completed ? '0 0 10px #4caf5066' : 'none' }}>
                       {pd.completed && <span className="text-white font-black" style={{ fontSize: 13 }}>✓</span>}
                     </button>
@@ -865,6 +801,32 @@ export default function TrainingPage() {
               </div>
             )}
 
+            {/* Training goals */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm font-black text-white tracking-wider">TRAINING FOCUS</p>
+                <span className="text-xs font-black tracking-widest" style={{ color: 'var(--hd-subtle)' }}>PICK A LANE</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {TRAINING_GOALS.map(goal => (
+                  <button key={goal.label}
+                    type="button"
+                    onClick={() => { setFilterCat(goal.category); setAddOpen(true) }}
+                    className="text-left rounded-2xl p-3 active:opacity-80"
+                    style={{ background: '#181818', border: '1px solid #242424' }}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ color: goal.color, background: `${goal.color}18`, border: `1px solid ${goal.color}33` }}>
+                        <CategoryIcon category={goal.category} size={18} />
+                      </span>
+                      <span className="text-xs font-black" style={{ color: 'var(--hd-muted)' }}>ADD</span>
+                    </div>
+                    <p className="font-black text-white mt-3" style={{ fontSize: 14 }}>{goal.label}</p>
+                    <p className="mt-0.5" style={{ fontSize: 12, color: 'var(--hd-muted)' }}>{goal.sub}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+
           </div>
         </div>
       )}
@@ -876,28 +838,28 @@ export default function TrainingPage() {
           {/* Stats row */}
           <div className="grid grid-cols-3 gap-2">
             {[
-              { label: 'SESSIONS', value: totals.totalSessions, color: '#ff9159', glow: 'rgba(255,145,89,0.2)' },
-              { label: 'DRILLS',   value: totals.totalDrills,   color: '#00eefc', glow: 'rgba(0,238,252,0.15)' },
-              { label: 'MINUTES',  value: totals.totalMinutes,  color: '#ab47bc', glow: 'rgba(171,71,188,0.2)' },
+              { label: 'SESSIONS', value: totals.totalSessions },
+              { label: 'DRILLS',   value: totals.totalDrills },
+              { label: 'MINUTES',  value: totals.totalMinutes },
             ].map(s => (
-              <div key={s.label} className="rounded-2xl p-4 text-center" style={{ background: '#181818', border: `1px solid ${s.glow}`, boxShadow: `inset 0 0 20px ${s.glow}` }}>
-                <p className="font-black leading-none" style={{ fontSize: 32, color: s.color }}>{s.value}</p>
-                <p className="text-[10px] font-black tracking-widest mt-2" style={{ color: 'var(--hd-muted)' }}>{s.label}</p>
+              <div key={s.label} className="rounded-2xl p-4 text-center" style={{ background: '#181818', border: '1px solid var(--hd-line)' }}>
+                <p className="font-black leading-none text-white" style={{ fontSize: 32 }}>{s.value}</p>
+                <p className="text-xs font-black tracking-widest mt-2" style={{ color: 'var(--hd-muted)' }}>{s.label}</p>
               </div>
             ))}
           </div>
 
           {/* Streak cards */}
           <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-2xl p-4 text-center" style={{ background: 'rgba(255,145,89,0.08)', border: '1px solid rgba(255,145,89,0.2)', boxShadow: '0 0 20px rgba(255,145,89,0.08)' }}>
-              <span className="inline-flex" style={{ color: '#ff9159' }}><FlameIcon size={30} strokeWidth={2} /></span>
-              <p className="font-black leading-none mt-1" style={{ fontSize: 40, color: '#ff9159' }}>{totals.currentStreak}</p>
-              <p className="text-[10px] font-black tracking-widest mt-2" style={{ color: '#ff9159', opacity: 0.7 }}>CURRENT STREAK</p>
+            <div className="rounded-2xl p-4 text-center" style={{ background: '#181818', border: '1px solid var(--hd-line)' }}>
+              <span className="inline-flex" style={{ color: 'var(--hd-muted)' }}><FlameIcon size={30} strokeWidth={2} /></span>
+              <p className="font-black leading-none mt-1" style={{ fontSize: 40, color: '#fff' }}>{totals.currentStreak}</p>
+              <p className="text-xs font-black tracking-widest mt-2" style={{ color: 'var(--hd-muted)' }}>CURRENT STREAK</p>
             </div>
-            <div className="rounded-2xl p-4 text-center" style={{ background: 'rgba(255,215,0,0.05)', border: '1px solid rgba(255,215,0,0.15)' }}>
-              <span className="inline-flex" style={{ color: '#ffd700' }}><TrophyIcon size={30} strokeWidth={2} /></span>
-              <p className="font-black leading-none mt-1" style={{ fontSize: 40, color: '#ffd700' }}>{totals.bestStreak}</p>
-              <p className="text-[10px] font-black tracking-widest mt-2" style={{ color: 'var(--hd-muted)' }}>BEST STREAK</p>
+            <div className="rounded-2xl p-4 text-center" style={{ background: '#181818', border: '1px solid var(--hd-line)' }}>
+              <span className="inline-flex" style={{ color: 'var(--hd-muted)' }}><TrophyIcon size={30} strokeWidth={2} /></span>
+              <p className="font-black leading-none mt-1" style={{ fontSize: 40, color: '#fff' }}>{totals.bestStreak}</p>
+              <p className="text-xs font-black tracking-widest mt-2" style={{ color: 'var(--hd-muted)' }}>BEST STREAK</p>
             </div>
           </div>
 
@@ -907,11 +869,11 @@ export default function TrainingPage() {
             <div className="flex gap-1 min-w-0">
               {heatmapWeeks.map((week, wi) => (
                 <div key={wi} className="flex flex-col gap-1">
-                  <p className="text-[9px] text-center h-3" style={{ color: 'var(--hd-muted)' }}>
+                  <p className="text-xs text-center h-3" style={{ color: 'var(--hd-muted)' }}>
                     {week[0].getDate() <= 7 ? MONTH_LABELS[week[0].getMonth()] : ''}
                   </p>
                   {week.map((day, di) => {
-                    const ds = toDateString(day)
+                    const ds = toDateKey(day)
                     const done = loggedDates.has(ds)
                     return (
                       <div key={di} className="w-4 h-4 rounded-sm"
@@ -973,7 +935,7 @@ export default function TrainingPage() {
             <span className="text-xs font-black uppercase tracking-widest text-white">TRAINING CREW</span>
             <button onClick={() => setBuddyModalOpen(true)}
               aria-label="Add crew member"
-              className="w-9 h-9 flex items-center justify-center rounded-full transition-opacity hover:opacity-70"
+              className="hd-tap w-9 h-9 flex items-center justify-center rounded-full transition-opacity hover:opacity-70"
               style={{ background: 'rgba(255,145,89,0.12)', border: '1px solid rgba(255,145,89,0.3)' }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff9159" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
@@ -1035,7 +997,7 @@ export default function TrainingPage() {
                         } catch { /* ignore */ }
                         finally { setAcceptingId(null) }
                       }}
-                      className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-black text-sm transition-opacity"
+                      className="hd-tap w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-black text-sm transition-opacity"
                       style={{ background: '#4caf50', color: '#fff', opacity: acceptingId === req.id ? 0.5 : 1 }}>
                       {acceptingId === req.id
                         ? <div className="w-3.5 h-3.5 border-2 rounded-full animate-spin" style={{ borderColor: '#fff', borderTopColor: 'transparent' }} />
@@ -1054,7 +1016,7 @@ export default function TrainingPage() {
                         } catch { /* ignore */ }
                         finally { setRejectingId(null) }
                       }}
-                      className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-black text-sm transition-opacity"
+                      className="hd-tap w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-black text-sm transition-opacity"
                       style={{ background: '#2a2a2a', color: 'var(--hd-muted)', opacity: rejectingId === req.id ? 0.5 : 1 }}>
                       {rejectingId === req.id
                         ? <div className="w-3.5 h-3.5 border-2 rounded-full animate-spin" style={{ borderColor: 'var(--hd-muted)', borderTopColor: 'transparent' }} />
@@ -1121,7 +1083,7 @@ export default function TrainingPage() {
                   {/* Streak */}
                   <div className="flex flex-col items-center flex-shrink-0 min-w-[36px]">
                     <span className="inline-flex items-center gap-1" style={{ color: '#ff9159' }}><FlameIcon size={13} strokeWidth={2} /> <span className="font-black text-white text-sm">{buddy.streak}</span></span>
-                    <span className="text-[11px]" style={{ color: 'var(--hd-muted)' }}>streak</span>
+                    <span className="text-xs" style={{ color: 'var(--hd-muted)' }}>streak</span>
                   </div>
 
                   {/* Cheer trigger */}
@@ -1134,7 +1096,7 @@ export default function TrainingPage() {
                     <span className="inline-flex items-center justify-center gap-0.5" style={{ color: '#ff9159' }}>
                       {sentCheers.length > 0 ? sentCheers.map(ct => <CheerIcon key={ct.type} type={ct.type} size={14} />) : <CheerIcon size={20} />}
                     </span>
-                    <span className="font-black" style={{ fontSize: 9, color: pickerOpen ? '#ff9159' : 'var(--hd-muted)', marginTop: 2, letterSpacing: '0.05em' }}>
+                    <span className="font-black" style={{ fontSize: 12, color: pickerOpen ? '#ff9159' : 'var(--hd-muted)', marginTop: 2, letterSpacing: '0.05em' }}>
                       {pickerOpen ? 'CLOSE' : 'CHEER'}
                     </span>
                   </button>
@@ -1153,7 +1115,7 @@ export default function TrainingPage() {
                           className="flex flex-col items-center gap-1 py-3 rounded-2xl"
                           style={{ background: sent ? '#161616' : '#222', opacity: sent ? 0.45 : 1 }}>
                           <span style={{ color: '#ff9159' }}><CheerIcon type={ct.type} size={24} /></span>
-                          <span className="font-black tracking-wider" style={{ fontSize: 9, color: '#777' }}>{ct.label.toUpperCase()}</span>
+                          <span className="font-black tracking-wider" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>{ct.label.toUpperCase()}</span>
                         </button>
                       )
                     })}
@@ -1179,7 +1141,7 @@ export default function TrainingPage() {
               <p className="text-white font-black text-xl">Add Drill</p>
               <button onClick={() => { setAddOpen(false); setRepeatDays('') }}
                 aria-label="Close add drill"
-                className="w-8 h-8 flex items-center justify-center rounded-full" style={{ background: '#222', color: 'var(--hd-muted)' }}>
+                className="hd-tap w-8 h-8 flex items-center justify-center rounded-full" style={{ background: '#222', color: 'var(--hd-muted)' }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>
@@ -1193,7 +1155,7 @@ export default function TrainingPage() {
                   value={customName}
                   onChange={e => setCustomName(e.target.value)}
                   placeholder="Custom drill name..."
-                  className="flex-1 px-3 py-2.5 rounded-xl text-white text-sm font-semibold focus:outline-none"
+                  className="flex-1 min-w-0 px-3 py-2.5 rounded-xl text-white text-sm font-semibold focus:outline-none"
                   style={{ background: '#1e1e1e', border: '1px solid #2a2a2a' }}
                 />
                 <input
@@ -1238,7 +1200,7 @@ export default function TrainingPage() {
               <select
                 value={filterCat}
                 onChange={e => setFilterCat(e.target.value as DrillCategory | 'All')}
-                className="text-xs font-black rounded-xl px-3 py-1.5 focus:outline-none appearance-none"
+                aria-label="Drill category" className="text-xs font-black rounded-xl px-3 h-11 focus:outline-none appearance-none"
                 style={{ background: '#1e1e1e', color: '#ff9159', border: '1px solid rgba(255,145,89,0.25)', cursor: 'pointer' }}>
                 <option value="All">All</option>
                 <option value="Shooting">Shooting</option>
@@ -1265,11 +1227,11 @@ export default function TrainingPage() {
                     <button className="flex-1 min-w-0 text-left py-0.5" onClick={() => setDrillDetail(drill)}>
                       <p className="font-black text-sm text-white">{drill.name}</p>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[11px] font-black px-2 py-0.5 rounded border"
+                        <span className="text-xs font-black px-2 py-0.5 rounded border"
                           style={{ color: DIFFICULTY_COLOR[drill.difficulty], borderColor: `${DIFFICULTY_COLOR[drill.difficulty]}66` }}>
                           {drill.difficulty.toUpperCase()}
                         </span>
-                        <span className="text-[11px]" style={{ color: 'var(--hd-muted)' }}>⏱ {drill.durationMinutes} min</span>
+                        <span className="text-xs" style={{ color: 'var(--hd-muted)' }}>⏱ {drill.durationMinutes} min</span>
                       </div>
                       <p className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--hd-muted)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                         {drill.description}
@@ -1307,7 +1269,7 @@ export default function TrainingPage() {
                 <h2 className="text-2xl font-black text-white">Training Crew</h2>
                 <button onClick={() => setBuddyModalOpen(false)}
                   aria-label="Close training crew"
-                  className="w-8 h-8 flex items-center justify-center rounded-full" style={{ background: '#222', color: 'var(--hd-muted)' }}>
+                  className="hd-tap w-8 h-8 flex items-center justify-center rounded-full" style={{ background: '#222', color: 'var(--hd-muted)' }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                     <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                   </svg>
@@ -1488,7 +1450,7 @@ export default function TrainingPage() {
             <div className="flex-shrink-0 flex items-center gap-3 px-6 pb-10 pt-4">
               <button onClick={() => sessionAdvance(false)}
                 className="flex-1 py-4 rounded-full font-black text-sm"
-                style={{ background: '#1e1e1e', color: '#777' }}>
+                style={{ background: '#1e1e1e', color: 'var(--hd-subtle)' }}>
                 Skip
               </button>
               <button onClick={() => setSessionPaused(p => !p)}
@@ -1539,7 +1501,7 @@ export default function TrainingPage() {
           <div className="flex justify-end px-5 pt-12 pb-2 flex-shrink-0">
             <button onClick={() => setDrillDetail(null)}
               aria-label="Close drill details"
-              className="w-9 h-9 flex items-center justify-center rounded-full" style={{ background: '#222', color: 'var(--hd-muted)' }}>
+              className="hd-tap w-9 h-9 flex items-center justify-center rounded-full" style={{ background: '#222', color: 'var(--hd-muted)' }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                 <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
               </svg>
@@ -1564,7 +1526,7 @@ export default function TrainingPage() {
                   {drillDetail.difficulty.toUpperCase()}
                 </span>
                 <span className="text-xs px-3 py-1 rounded-lg border flex items-center gap-1"
-                  style={{ color: '#777', borderColor: 'var(--hd-subtle)' }}>
+                  style={{ color: 'var(--hd-subtle)', borderColor: 'var(--hd-subtle)' }}>
                   ⏱ {drillDetail.durationMinutes} min
                 </span>
               </div>

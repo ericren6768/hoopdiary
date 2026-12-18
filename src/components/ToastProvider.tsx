@@ -31,10 +31,10 @@ const TONE_STYLE: Record<ToastTone, { bg: string; border: string; color: string;
     dot: '#4caf50',
   },
   error: {
-    bg: 'rgba(255,115,81,0.14)',
-    border: 'rgba(255,115,81,0.3)',
+    bg: 'rgba(248,113,113,0.14)',
+    border: 'rgba(248,113,113,0.3)',
     color: '#ffd0c2',
-    dot: '#ff7351',
+    dot: '#f87171',
   },
 }
 

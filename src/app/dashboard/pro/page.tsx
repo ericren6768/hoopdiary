@@ -19,8 +19,8 @@ export default function FullAccessPage() {
     <div className="max-w-lg mx-auto px-4 pb-10" style={{ minHeight: '100vh', background: '#121212' }}>
       <div className="flex items-center justify-between pt-6 mb-8">
         <div style={{ width: 40 }} />
-        <p className="font-black tracking-widest" style={{ fontSize: 11, color: '#555' }}>HOOPDIARY</p>
-        <button onClick={() => router.back()} aria-label="Close full access page" className="p-2 rounded-xl" style={{ background: '#1a1a1a', color: '#888' }}>
+        <p className="font-black tracking-widest" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>HOOPDIARY</p>
+        <button onClick={() => router.back()} aria-label="Close full access page" className="hd-tap p-2 rounded-xl" style={{ background: '#1a1a1a', color: '#888' }}>
           <CloseIcon />
         </button>
       </div>
@@ -43,7 +43,7 @@ export default function FullAccessPage() {
       </section>
 
       <section className="rounded-2xl p-5 mb-5" style={{ background: 'linear-gradient(135deg, rgba(255,145,89,0.1), rgba(255,101,53,0.04))', border: '1px solid rgba(255,145,89,0.24)' }}>
-        <p className="font-black tracking-widest mb-4" style={{ fontSize: 10, color: '#ff9159' }}>INCLUDED NOW</p>
+        <p className="font-black tracking-widest mb-4" style={{ fontSize: 12, color: '#ff9159' }}>INCLUDED NOW</p>
         <div className="space-y-3">
           {TOOLS.map(tool => (
             <div key={tool} className="flex items-start gap-3">

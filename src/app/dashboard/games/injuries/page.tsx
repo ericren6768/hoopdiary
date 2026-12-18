@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
+import { toDateKey } from '@/lib/dateKey'
 import {
   cacheInjuries,
   deleteInjury as deleteRemoteInjury,
@@ -24,7 +25,7 @@ const SEVERITY_META: Record<InjurySeverity, { dot: string; border: string; bg: s
 }
 
 function todayStr() {
-  return new Date().toISOString().slice(0, 10)
+  return toDateKey()
 }
 
 export default function InjuryLogPage() {
@@ -127,12 +128,12 @@ export default function InjuryLogPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <button onClick={() => router.back()} style={{ color: '#888' }}>
+          <button className="hd-tap" onClick={() => router.back()} aria-label="Back" style={{ color: '#888' }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="15 18 9 12 15 6" /></svg>
           </button>
           <h1 className="text-xl font-black text-white">Injury Log</h1>
         </div>
-        <button onClick={openAdd} className="p-2" style={{ color: '#888' }}>
+        <button onClick={openAdd} aria-label="Log injury" className="hd-tap p-2" style={{ color: '#888' }}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </button>
       </div>
@@ -148,15 +149,15 @@ export default function InjuryLogPage() {
       {injuries.length === 0 && (
         <div className="flex flex-col items-center justify-center py-20 gap-3">
           <MedicalIcon />
-          <p className="text-lg font-bold" style={{ color: '#444' }}>No injuries logged</p>
-          <p className="text-sm" style={{ color: '#333' }}>Tap + to record an injury</p>
+          <p className="text-lg font-bold" style={{ color: 'var(--hd-subtle)' }}>No injuries logged</p>
+          <p className="text-sm" style={{ color: 'var(--hd-subtle)' }}>Tap + to record an injury</p>
         </div>
       )}
 
       {/* Active injuries */}
       {active.length > 0 && (
         <div className="mb-5">
-          <p className="text-[11px] font-black uppercase tracking-widest mb-3" style={{ color: '#f44336' }}>
+          <p className="text-xs font-black uppercase tracking-widest mb-3" style={{ color: '#f44336' }}>
             ACTIVE ({active.length})
           </p>
           <div className="space-y-2">
@@ -169,17 +170,17 @@ export default function InjuryLogPage() {
                   <div className="flex-1 min-w-0">
                     <p className="font-black text-white text-sm">{inj.bodyPart}</p>
                     <p className="text-sm font-semibold mt-0.5" style={{ color: meta.dot }}>{inj.severity}</p>
-                    {inj.restDays > 0 && <p className="text-sm mt-0.5" style={{ color: '#555' }}>{inj.restDays} rest day{inj.restDays !== 1 ? 's' : ''}</p>}
-                    {inj.notes && <p className="text-sm mt-1 leading-relaxed" style={{ color: '#666' }}>{inj.notes}</p>}
-                    <p className="text-sm mt-1" style={{ color: '#444' }}>{inj.date}</p>
+                    {inj.restDays > 0 && <p className="text-sm mt-0.5" style={{ color: 'var(--hd-subtle)' }}>{inj.restDays} rest day{inj.restDays !== 1 ? 's' : ''}</p>}
+                    {inj.notes && <p className="text-sm mt-1 leading-relaxed" style={{ color: 'var(--hd-subtle)' }}>{inj.notes}</p>}
+                    <p className="text-sm mt-1" style={{ color: 'var(--hd-subtle)' }}>{inj.date}</p>
                   </div>
                   <div className="flex flex-col items-end gap-2 flex-shrink-0">
                     <button onClick={() => toggleResolved(inj.id)}
-                      className="text-sm px-2.5 py-1.5 rounded-lg font-bold"
+                      className="text-sm px-3 h-11 rounded-lg font-bold"
                       style={{ background: 'rgba(76,175,80,0.1)', color: '#4caf50', border: '1px solid rgba(76,175,80,0.3)' }}>
-                      Resolved ✓
+                      Mark resolved
                     </button>
-                    <button onClick={() => deleteInjury(inj.id)} style={{ color: '#333' }}>
+                    <button onClick={() => deleteInjury(inj.id)} aria-label={`Delete ${inj.bodyPart} injury`} className="w-11 h-11 flex items-center justify-center" style={{ color: 'var(--hd-subtle)' }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
                     </button>
                   </div>
@@ -193,19 +194,19 @@ export default function InjuryLogPage() {
       {/* Resolved injuries */}
       {resolved.length > 0 && (
         <div>
-          <p className="text-[11px] font-black uppercase tracking-widest mb-3" style={{ color: '#555' }}>
+          <p className="text-xs font-black uppercase tracking-widest mb-3" style={{ color: 'var(--hd-subtle)' }}>
             RESOLVED ({resolved.length})
           </p>
           <div className="space-y-2">
             {resolved.map(inj => (
               <div key={inj.id} className="rounded-2xl px-4 py-3 flex items-center gap-3"
-                style={{ background: '#111', border: '1px solid #1e1e1e', opacity: 0.6 }}>
+                style={{ background: '#111', border: '1px solid #1e1e1e' }}>
                 <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: '#4caf50' }} />
                 <div className="flex-1">
-                  <p className="font-bold text-sm" style={{ color: '#777', textDecoration: 'line-through' }}>{inj.bodyPart}</p>
-                  <p className="text-sm" style={{ color: '#555' }}>{inj.severity} · {inj.date}</p>
+                  <p className="font-bold text-sm" style={{ color: 'var(--hd-subtle)', textDecoration: 'line-through' }}>{inj.bodyPart}</p>
+                  <p className="text-sm" style={{ color: 'var(--hd-subtle)' }}>{inj.severity} · {inj.date}</p>
                 </div>
-                <button onClick={() => toggleResolved(inj.id)} className="text-sm" style={{ color: '#444' }}>Reopen</button>
+                <button onClick={() => toggleResolved(inj.id)} className="text-sm h-11 px-2" style={{ color: 'var(--hd-subtle)' }}>Reopen</button>
               </div>
             ))}
           </div>
@@ -225,7 +226,7 @@ export default function InjuryLogPage() {
               <div className="w-10 h-1 rounded-full mx-auto mb-4" style={{ background: '#333' }} />
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-black text-white">Log Injury</h2>
-                <button onClick={() => setAddOpen(false)} style={{ color: '#666' }}>
+                <button onClick={() => setAddOpen(false)} aria-label="Close" className="hd-tap" style={{ color: 'var(--hd-subtle)' }}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                     <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                   </svg>
@@ -236,13 +237,13 @@ export default function InjuryLogPage() {
             <div className="px-6 space-y-5 pb-2">
               {/* Body Part */}
               <div>
-                <p className="text-sm font-semibold mb-3" style={{ color: '#666' }}>Body Part</p>
+                <p className="text-sm font-semibold mb-3" style={{ color: 'var(--hd-subtle)' }}>Body Part</p>
                 <div className="flex flex-wrap gap-2">
                   {BODY_PARTS.map(bp => {
                     const sel = bodyPart === bp
                     return (
                       <button key={bp} onClick={() => setBodyPart(bp)}
-                        className="px-4 py-2 rounded-full text-sm font-semibold transition-colors"
+                        className="px-4 h-11 rounded-full text-sm font-semibold transition-colors"
                         style={{
                           border: `1.5px solid ${sel ? '#f44336' : '#2a2a2a'}`,
                           color: sel ? '#f44336' : '#888',
@@ -257,7 +258,7 @@ export default function InjuryLogPage() {
 
               {/* Severity */}
               <div>
-                <p className="text-sm font-semibold mb-3" style={{ color: '#666' }}>Severity</p>
+                <p className="text-sm font-semibold mb-3" style={{ color: 'var(--hd-subtle)' }}>Severity</p>
                 <div className="flex gap-2">
                   {(['Light', 'Moderate', 'Severe'] as InjurySeverity[]).map(s => {
                     const meta = SEVERITY_META[s]
@@ -268,7 +269,7 @@ export default function InjuryLogPage() {
                         style={{
                           border: `1.5px solid ${sel ? meta.border : '#2a2a2a'}`,
                           background: sel ? meta.bg : '#222',
-                          color: sel ? '#fff' : '#666',
+                          color: sel ? '#fff' : 'var(--hd-subtle)',
                         }}>
                         <div className="w-2.5 h-2.5 rounded-full" style={{ background: meta.dot }} />
                         {s}
@@ -280,16 +281,16 @@ export default function InjuryLogPage() {
 
               {/* Rest Days */}
               <div>
-                <p className="text-sm font-semibold mb-3" style={{ color: '#666' }}>Rest Days</p>
+                <p className="text-sm font-semibold mb-3" style={{ color: 'var(--hd-subtle)' }}>Rest Days</p>
                 <div className="flex items-center gap-4">
-                  <button onClick={() => setRestDays(d => Math.max(0, d - 1))}
-                    className="w-10 h-10 rounded-full flex items-center justify-center text-xl font-black"
+                  <button onClick={() => setRestDays(d => Math.max(0, d - 1))} aria-label="Fewer rest days"
+                    className="hd-tap w-10 h-10 rounded-full flex items-center justify-center text-xl font-black"
                     style={{ background: '#222', color: '#888', border: '1px solid #333' }}>
                     −
                   </button>
                   <span className="text-3xl font-black text-white w-10 text-center">{restDays}</span>
-                  <button onClick={() => setRestDays(d => d + 1)}
-                    className="w-10 h-10 rounded-full flex items-center justify-center text-xl font-black"
+                  <button onClick={() => setRestDays(d => d + 1)} aria-label="More rest days"
+                    className="hd-tap w-10 h-10 rounded-full flex items-center justify-center text-xl font-black"
                     style={{ background: '#222', color: '#888', border: '1px solid #333' }}>
                     +
                   </button>
@@ -298,7 +299,7 @@ export default function InjuryLogPage() {
 
               {/* Date */}
               <div>
-                <p className="text-sm font-semibold mb-2" style={{ color: '#666' }}>Date (YYYY-MM-DD)</p>
+                <p className="text-sm font-semibold mb-2" style={{ color: 'var(--hd-subtle)' }}>Date (YYYY-MM-DD)</p>
                 <input
                   type="text"
                   value={date}
@@ -311,7 +312,7 @@ export default function InjuryLogPage() {
 
               {/* Notes */}
               <div>
-                <p className="text-sm font-semibold mb-2" style={{ color: '#666' }}>Notes (optional)</p>
+                <p className="text-sm font-semibold mb-2" style={{ color: 'var(--hd-subtle)' }}>Notes (optional)</p>
                 <textarea
                   value={notes}
                   onChange={e => setNotes(e.target.value)}
@@ -325,7 +326,7 @@ export default function InjuryLogPage() {
               {/* Save */}
               <button onClick={handleSave} disabled={!bodyPart}
                 className="w-full py-4 rounded-2xl font-black text-white text-lg transition-opacity"
-                style={{ background: 'linear-gradient(135deg,#f44336,#ff7351)', opacity: bodyPart ? 1 : 0.4 }}>
+                style={{ background: 'linear-gradient(135deg,#f44336,#f87171)', opacity: bodyPart ? 1 : 0.4 }}>
                 Save Injury
               </button>
             </div>

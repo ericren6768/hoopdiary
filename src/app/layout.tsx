@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
-import ActiveGameResume from "@/components/ActiveGameResume";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { ToastProvider } from "@/components/ToastProvider";
 import { Analytics } from "@vercel/analytics/next";
@@ -33,8 +32,6 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 }
 
 export const metadata: Metadata = {
@@ -89,7 +86,6 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <ServiceWorkerRegister />
         <AuthProvider>
-          <ActiveGameResume />
           <ToastProvider>{children}</ToastProvider>
         </AuthProvider>
         <Analytics />

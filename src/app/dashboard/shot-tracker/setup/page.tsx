@@ -249,7 +249,7 @@ export default function ShotTrackerSetupPage() {
         <button
           type="button"
           onClick={closeSetup}
-          className="shrink-0 rounded-full px-4 py-2 text-sm font-black active:opacity-80"
+          className="shrink-0 rounded-full px-4 h-11 text-sm font-black active:opacity-80"
           style={{ color: 'var(--hd-muted)', background: '#181818', border: '1px solid #252525' }}
         >
           Close

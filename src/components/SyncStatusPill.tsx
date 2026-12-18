@@ -29,14 +29,14 @@ const STATUS_META: Record<SyncStatus, { label: string; color: string; bg: string
   },
 }
 
-export default function SyncStatusPill({ status, label }: { status: SyncStatus; label?: string }) {
+export default function SyncStatusPill({ status, label, compact = false }: { status: SyncStatus; label?: string; compact?: boolean }) {
   const meta = STATUS_META[status]
   const isSpinning = status === 'syncing'
 
   return (
     <span
-      className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-black whitespace-nowrap"
-      style={{ color: meta.color, background: meta.bg, border: `1px solid ${meta.border}` }}
+      className={`inline-flex items-center rounded-full text-xs whitespace-nowrap ${compact ? 'gap-1.5 font-semibold' : 'gap-2 px-3 py-1.5 font-black'}`}
+      style={compact ? { color: meta.color } : { color: meta.color, background: meta.bg, border: `1px solid ${meta.border}` }}
     >
       <span
         className={`w-2 h-2 rounded-full ${isSpinning ? 'animate-pulse' : ''}`}

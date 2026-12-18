@@ -38,7 +38,7 @@ function calcPersonalBests(games: GameRecord[]) {
 }
 
 function fmtDate(ts: number) {
-  return new Date(ts).toLocaleDateString('en', { month: 'short', day: 'numeric' })
+  return new Date(ts).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 export default function GamesHubPage() {
@@ -109,7 +109,7 @@ export default function GamesHubPage() {
                 </div>
               )}
               <div className="min-w-0">
-                <p className="font-black tracking-widest" style={{ fontSize: 11, color: '#ff9159' }}>
+                <p className="font-black tracking-widest" style={{ fontSize: 12, color: 'var(--hd-muted)' }}>
                   SEASON RECORD
                 </p>
                 <h1 className="font-black text-white truncate mt-1" style={{ fontSize: 24, lineHeight: 1.08 }}>
@@ -129,24 +129,24 @@ export default function GamesHubPage() {
                 <div className="flex items-baseline gap-2">
                   <span className="font-black leading-none" style={{ fontSize: 88, color: '#fff', letterSpacing: -4 }}>{stats.winRate}</span>
                   <div className="pb-1">
-                    <span className="font-black" style={{ fontSize: 30, color: '#ff9159' }}>%</span>
-                    <p className="font-black tracking-widest" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>WIN RATE</p>
+                    <span className="font-black" style={{ fontSize: 30, color: '#fff' }}>%</span>
+                    <p className="font-black tracking-widest" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>WIN RATE</p>
                   </div>
                 </div>
                 {stats.scored > 0 && (
                   <div className="flex gap-2">
                     <div className="px-4 py-2 rounded-xl text-center" style={{ background: 'rgba(76,175,80,0.1)', border: '1px solid rgba(76,175,80,0.22)' }}>
                       <p className="font-black leading-none" style={{ fontSize: 22, color: '#4caf50' }}>{stats.wins}</p>
-                      <p className="font-black tracking-widest" style={{ fontSize: 11, color: '#4caf50', opacity: 0.7 }}>WINS</p>
+                      <p className="font-black tracking-widest" style={{ fontSize: 12, color: '#4caf50' }}>WINS</p>
                     </div>
-                    <div className="px-4 py-2 rounded-xl text-center" style={{ background: 'rgba(255,115,81,0.1)', border: '1px solid rgba(255,115,81,0.22)' }}>
-                      <p className="font-black leading-none" style={{ fontSize: 22, color: '#ff7351' }}>{stats.losses}</p>
-                      <p className="font-black tracking-widest" style={{ fontSize: 11, color: '#ff7351', opacity: 0.7 }}>LOSSES</p>
+                    <div className="px-4 py-2 rounded-xl text-center" style={{ background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.22)' }}>
+                      <p className="font-black leading-none" style={{ fontSize: 22, color: '#f87171' }}>{stats.losses}</p>
+                      <p className="font-black tracking-widest" style={{ fontSize: 12, color: '#f87171' }}>LOSSES</p>
                     </div>
                     {stats.ties > 0 && (
                       <div className="px-4 py-2 rounded-xl" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
                         <p className="font-black leading-none" style={{ fontSize: 22, color: 'var(--hd-muted)' }}>{stats.ties}</p>
-                        <p className="font-black tracking-widest" style={{ fontSize: 11, color: 'var(--hd-muted)' }}>DRAWS</p>
+                        <p className="font-black tracking-widest" style={{ fontSize: 12, color: 'var(--hd-muted)' }}>DRAWS</p>
                       </div>
                     )}
                   </div>
@@ -156,18 +156,18 @@ export default function GamesHubPage() {
               <div className="flex items-center justify-between mb-5">
                 <div>
                   <p className="font-black text-white leading-none" style={{ fontSize: 34 }}>No games yet</p>
-                  <p className="font-black tracking-widest mt-2" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>
+                  <p className="font-black tracking-widest mt-2" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>
                     RECORD STARTS AFTER YOUR FIRST FINAL SCORE
                   </p>
                 </div>
                 <div className="flex gap-2">
                   <div className="px-4 py-2 rounded-xl text-center" style={{ background: 'rgba(76,175,80,0.1)', border: '1px solid rgba(76,175,80,0.22)' }}>
                     <p className="font-black leading-none" style={{ fontSize: 22, color: '#4caf50' }}>0</p>
-                    <p className="font-black tracking-widest" style={{ fontSize: 11, color: '#4caf50', opacity: 0.7 }}>WINS</p>
+                    <p className="font-black tracking-widest" style={{ fontSize: 12, color: '#4caf50' }}>WINS</p>
                   </div>
-                  <div className="px-4 py-2 rounded-xl text-center" style={{ background: 'rgba(255,115,81,0.1)', border: '1px solid rgba(255,115,81,0.22)' }}>
-                    <p className="font-black leading-none" style={{ fontSize: 22, color: '#ff7351' }}>0</p>
-                    <p className="font-black tracking-widest" style={{ fontSize: 11, color: '#ff7351', opacity: 0.7 }}>LOSSES</p>
+                  <div className="px-4 py-2 rounded-xl text-center" style={{ background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.22)' }}>
+                    <p className="font-black leading-none" style={{ fontSize: 22, color: '#f87171' }}>0</p>
+                    <p className="font-black tracking-widest" style={{ fontSize: 12, color: '#f87171' }}>LOSSES</p>
                   </div>
                 </div>
               </div>
@@ -179,8 +179,8 @@ export default function GamesHubPage() {
               </p>
               <Link
                 href={seasonHistoryHref}
-                className="flex items-center gap-1.5 font-black active:opacity-80"
-                style={{ color: '#ff9159', fontSize: 12 }}
+                className="hd-tap flex items-center gap-1.5 font-black active:opacity-80"
+                style={{ color: '#ff9159', fontSize: 14 }}
               >
                 View games
                 <span style={{ fontSize: 16, lineHeight: 1 }}>›</span>
@@ -197,31 +197,31 @@ export default function GamesHubPage() {
           {bests && (
             <div style={{ borderRadius: 18, background: '#141414', border: '1px solid rgba(255,255,255,0.06)', overflow: 'hidden' }}>
               <div className="px-4 py-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                <p className="font-black tracking-widest" style={{ fontSize: 11, color: '#ff9159' }}>ALL-TIME BESTS</p>
+                <p className="font-black tracking-widest" style={{ fontSize: 12, color: 'var(--hd-muted)' }}>ALL-TIME BESTS</p>
               </div>
               <div className="flex">
                 {bests.pts > 0 && (
                   <div className="flex-1 flex flex-col items-center py-4" style={{ borderRight: '1px solid rgba(255,255,255,0.05)' }}>
-                    <span style={{ color: '#ff9159' }}><FlameIcon size={20} /></span>
-                    <p className="font-black mt-1.5 leading-none" style={{ fontSize: 24, color: '#ff9159' }}>{bests.pts}</p>
-                    <p className="font-black tracking-widest mt-1" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>BEST PTS</p>
-                    <p style={{ fontSize: 11, color: 'var(--hd-muted)', marginTop: 2 }}>{fmtDate(bests.ptsDate)}</p>
+                    <span style={{ color: 'var(--hd-muted)' }}><FlameIcon size={20} /></span>
+                    <p className="font-black mt-1.5 leading-none" style={{ fontSize: 24, color: '#fff' }}>{bests.pts}</p>
+                    <p className="font-black tracking-widest mt-1" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>BEST PTS</p>
+                    <p style={{ fontSize: 12, color: 'var(--hd-muted)', marginTop: 2 }}>{fmtDate(bests.ptsDate)}</p>
                   </div>
                 )}
                 {bests.fgPct > 0 && (
                   <div className="flex-1 flex flex-col items-center py-4" style={{ borderRight: bests.ast > 0 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}>
-                    <span style={{ color: '#60a5fa' }}><TargetIcon size={20} /></span>
-                    <p className="font-black mt-1.5 leading-none" style={{ fontSize: 24, color: '#60a5fa' }}>{bests.fgPct}%</p>
-                    <p className="font-black tracking-widest mt-1" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>BEST FG%</p>
-                    <p style={{ fontSize: 11, color: 'var(--hd-muted)', marginTop: 2 }}>{fmtDate(bests.fgPctDate)}</p>
+                    <span style={{ color: 'var(--hd-muted)' }}><TargetIcon size={20} /></span>
+                    <p className="font-black mt-1.5 leading-none" style={{ fontSize: 24, color: '#fff' }}>{bests.fgPct}%</p>
+                    <p className="font-black tracking-widest mt-1" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>BEST FG%</p>
+                    <p style={{ fontSize: 12, color: 'var(--hd-muted)', marginTop: 2 }}>{fmtDate(bests.fgPctDate)}</p>
                   </div>
                 )}
                 {bests.ast > 0 && (
                   <div className="flex-1 flex flex-col items-center py-4">
-                    <span style={{ color: '#4ade80' }}><AssistIcon size={20} /></span>
-                    <p className="font-black mt-1.5 leading-none" style={{ fontSize: 24, color: '#4ade80' }}>{bests.ast}</p>
-                    <p className="font-black tracking-widest mt-1" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>BEST AST</p>
-                    <p style={{ fontSize: 11, color: 'var(--hd-muted)', marginTop: 2 }}>{fmtDate(bests.astDate)}</p>
+                    <span style={{ color: 'var(--hd-muted)' }}><AssistIcon size={20} /></span>
+                    <p className="font-black mt-1.5 leading-none" style={{ fontSize: 24, color: '#fff' }}>{bests.ast}</p>
+                    <p className="font-black tracking-widest mt-1" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>BEST AST</p>
+                    <p style={{ fontSize: 12, color: 'var(--hd-muted)', marginTop: 2 }}>{fmtDate(bests.astDate)}</p>
                   </div>
                 )}
               </div>
@@ -229,7 +229,7 @@ export default function GamesHubPage() {
           )}
 
           {/* EXPLORE */}
-          <p className="font-black tracking-widest pt-1" style={{ fontSize: 11, color: 'var(--hd-subtle)' }}>EXPLORE</p>
+          <p className="font-black tracking-widest pt-1" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>EXPLORE</p>
           <div style={{ borderRadius: 18, background: '#141414', border: '1px solid rgba(255,255,255,0.06)', overflow: 'hidden' }}>
             {([
               { href: '/dashboard/games/seasons',    icon: <TrophyIcon />,   iconBg: 'rgba(255,214,0,0.10)',   title: 'Seasons',      sub: seasonCount > 0 ? `${seasonCount} season${seasonCount !== 1 ? 's' : ''}` : 'Manage seasons' },

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
+import { toDateKey } from '@/lib/dateKey'
 import { getSupabase } from '@/lib/supabase'
 
 const POSITIONS = [
@@ -188,7 +189,7 @@ export default function ProfilePage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-black text-white">Player Profile</h1>
-        <button onClick={() => router.back()} aria-label="Close profile" className="p-2 rounded-xl" style={{ background: '#1a1a1a', color: 'var(--hd-muted)' }}>
+        <button onClick={() => router.back()} aria-label="Close profile" className="hd-tap p-2 rounded-xl" style={{ background: '#1a1a1a', color: 'var(--hd-muted)' }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
           </svg>
@@ -213,7 +214,7 @@ export default function ProfilePage() {
           </button>
           <button onClick={() => avatarRef.current?.click()}
             aria-label="Change profile photo"
-            className="absolute bottom-0 right-0 w-7 h-7 rounded-full flex items-center justify-center"
+            className="hd-tap absolute bottom-0 right-0 w-7 h-7 rounded-full flex items-center justify-center"
             style={{ background: ACCENT, border: '2px solid #121212' }}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.5" strokeLinecap="round">
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
@@ -235,7 +236,7 @@ export default function ProfilePage() {
 
       {error && (
         <div className="mb-5 rounded-2xl px-4 py-3 text-sm font-semibold"
-          style={{ background: 'rgba(255,115,81,0.1)', color: '#ff7351', border: '1px solid rgba(255,115,81,0.24)' }}>
+          style={{ background: 'rgba(248,113,113,0.1)', color: '#f87171', border: '1px solid rgba(248,113,113,0.24)' }}>
           {error}
         </div>
       )}
@@ -259,11 +260,11 @@ export default function ProfilePage() {
             {POSITIONS.map(p => (
               <button key={p} onClick={() => setPosition(prev => prev === p ? '' : p)}
                 aria-pressed={position === p}
-                className="px-3 py-2 rounded-xl text-sm font-semibold transition-colors"
+                className="px-3 h-11 rounded-xl text-sm font-semibold transition-colors"
                 style={{
                   background: position === p ? 'rgba(255,145,89,0.12)' : '#1a1a1a',
                   border: `1px solid ${position === p ? ACCENT : 'rgba(255,255,255,0.12)'}`,
-                  color: position === p ? ACCENT : '#777',
+                  color: position === p ? ACCENT : 'var(--hd-subtle)',
                 }}>
                 {p}
               </button>
@@ -277,7 +278,7 @@ export default function ProfilePage() {
             type="date"
             value={basketballStartedOn}
             onChange={e => setBasketballStartedOn(e.target.value)}
-            max={new Date().toISOString().slice(0, 10)}
+            max={toDateKey()}
             className="w-full px-4 py-3.5 rounded-2xl text-white font-semibold focus:outline-none"
             style={{ background: '#1a1a1a', border: '1px solid rgba(255,255,255,0.12)', colorScheme: 'dark' }}
           />
@@ -296,7 +297,7 @@ export default function ProfilePage() {
       </div>
 
       <button onClick={handleSave} disabled={saving}
-        className="w-full mt-8 py-4 rounded-2xl font-black text-white text-lg flex items-center justify-center gap-2 transition-opacity"
+        className="w-full mt-8 py-4 rounded-2xl font-black text-black text-lg flex items-center justify-center gap-2 transition-opacity"
         style={{ background: 'linear-gradient(135deg,#ff9159,#ff7e38)', opacity: saving ? 0.6 : 1 }}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
           <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>

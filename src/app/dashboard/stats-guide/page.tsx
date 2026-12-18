@@ -35,7 +35,7 @@ export default function StatsGuidePage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <h1 className="text-2xl font-black text-white">Basketball Stats Guide</h1>
-        <button onClick={() => router.back()} className="p-2 rounded-xl" style={{ background: '#1a1a1a', color: '#888' }}>
+        <button onClick={() => router.back()} aria-label="Close" className="hd-tap p-2 rounded-xl" style={{ background: '#1a1a1a', color: '#888' }}>
           <CloseIcon />
         </button>
       </div>
@@ -90,7 +90,7 @@ function StatRow({ abbr, name, desc, divider }: { abbr: string; name: string; de
       {/* Text */}
       <div className="flex-1 min-w-0">
         <p className="text-sm font-bold text-white">{name}</p>
-        <p className="text-xs leading-relaxed mt-1" style={{ color: '#666' }}>{desc}</p>
+        <p className="text-xs leading-relaxed mt-1" style={{ color: 'var(--hd-subtle)' }}>{desc}</p>
       </div>
     </div>
   )

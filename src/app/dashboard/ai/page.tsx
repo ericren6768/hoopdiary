@@ -10,8 +10,8 @@ export default function PausedToolPage() {
     <div className="max-w-lg mx-auto px-4 pb-10" style={{ minHeight: '100vh', background: '#121212' }}>
       <div className="flex items-center justify-between pt-6 mb-8">
         <div style={{ width: 40 }} />
-        <p className="font-black tracking-widest" style={{ fontSize: 11, color: '#555' }}>HOOPDIARY</p>
-        <button onClick={() => router.back()} aria-label="Close" className="p-2 rounded-xl" style={{ background: '#1a1a1a', color: '#888' }}>
+        <p className="font-black tracking-widest" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>HOOPDIARY</p>
+        <button onClick={() => router.back()} aria-label="Close" className="hd-tap p-2 rounded-xl" style={{ background: '#1a1a1a', color: '#888' }}>
           <CloseIcon />
         </button>
       </div>

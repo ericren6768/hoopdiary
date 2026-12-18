@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { markForceLoggedOut, useAuth } from '@/contexts/AuthContext'
 import { getSupabase } from '@/lib/supabase'
@@ -23,14 +23,14 @@ async function loadProfile(uid: string): Promise<Profile> {
   }
 }
 
+const noSubscription = () => () => {}
+
 export default function MorePage() {
   const { user } = useAuth()
   const router   = useRouter()
   const [profile,    setProfile]    = useState<Profile>({ displayName: '', avatar: null, position: '' })
-  const [showInstall] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return !isStandalone()
-  })
+  // Whether the app is already installed is only known in the browser, not in the prerendered HTML.
+  const showInstall = useSyncExternalStore(noSubscription, () => !isStandalone(), () => false)
   const [showIosModal, setShowIosModal] = useState(false)
 
   useEffect(() => {
@@ -174,7 +174,7 @@ export default function MorePage() {
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[11px] font-black uppercase tracking-widest mb-2" style={{ color: 'var(--hd-muted)' }}>{label}</p>
+      <p className="text-xs font-black uppercase tracking-widest mb-2" style={{ color: 'var(--hd-muted)' }}>{label}</p>
       <div className="rounded-2xl overflow-hidden" style={{ background: '#1a1a1a', border: '1px solid #222' }}>
         {children}
       </div>

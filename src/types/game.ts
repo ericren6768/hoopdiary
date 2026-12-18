@@ -161,6 +161,14 @@ export function calculateGameSummary(shots: ShotAction[]): GameStatSummary {
   return summary;
 }
 
+// Cloud shots plus any local ones it does not have yet, minus shots undone here.
+export function mergeShots(cloud: ShotAction[], local: ShotAction[], removedIds: ReadonlySet<string> = new Set()): ShotAction[] {
+  const cloudIds = new Set(cloud.map(s => s.id));
+  return [...cloud, ...local.filter(s => !cloudIds.has(s.id))]
+    .filter(s => !removedIds.has(s.id))
+    .sort((a, b) => a.timestamp - b.timestamp);
+}
+
 export function getGameSummary(game: GameRecord): GameStatSummary {
   return game.summary ?? calculateGameSummary(game.shots);
 }

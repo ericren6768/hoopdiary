@@ -54,7 +54,7 @@ export default function FeedbackPage() {
       <div className="max-w-lg mx-auto px-4 pt-6 pb-10 flex flex-col" style={{ minHeight: '100vh', background: '#121212' }}>
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-2xl font-black text-white">Send Feedback</h1>
-          <button onClick={() => router.back()} aria-label="Close feedback" className="p-2 rounded-xl" style={{ background: '#1a1a1a', color: 'var(--hd-muted)' }}>
+          <button onClick={() => router.back()} aria-label="Close feedback" className="hd-tap p-2 rounded-xl" style={{ background: '#1a1a1a', color: 'var(--hd-muted)' }}>
             <CloseIcon />
           </button>
         </div>
@@ -64,7 +64,7 @@ export default function FeedbackPage() {
           </div>
           <p className="text-xl font-black text-white">Feedback Sent!</p>
           <p className="text-sm" style={{ color: 'var(--hd-muted)' }}>Thanks for helping us improve HoopDiary.</p>
-          <button onClick={() => router.back()} className="mt-4 px-8 py-3 rounded-2xl font-black text-black"
+          <button onClick={() => router.back()} aria-label="Back" className="mt-4 px-8 py-3 rounded-2xl font-black text-black"
             style={{ background: 'linear-gradient(135deg,#ff9159,#ff7e38)' }}>
             Done
           </button>
@@ -79,7 +79,7 @@ export default function FeedbackPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-black text-white">Send Feedback</h1>
-        <button onClick={() => router.back()} aria-label="Close feedback" className="p-2 rounded-xl" style={{ background: '#1a1a1a', color: 'var(--hd-muted)' }}>
+        <button onClick={() => router.back()} aria-label="Close feedback" className="hd-tap p-2 rounded-xl" style={{ background: '#1a1a1a', color: 'var(--hd-muted)' }}>
           <CloseIcon />
         </button>
       </div>

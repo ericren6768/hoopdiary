@@ -102,7 +102,7 @@ export default function ResetPasswordPage() {
             <span style={{ color: ACCENT }}><BasketballIcon size={28} strokeWidth={2} /></span>
             <span className="font-black text-white" style={{ fontSize: 26 }}>HoopDiary</span>
           </div>
-          <p className="font-black tracking-widest" style={{ fontSize: 9, color: ACCENT }}>
+          <p className="font-black tracking-widest" style={{ fontSize: 12, color: ACCENT }}>
             RESET YOUR PASSWORD
           </p>
         </div>
@@ -121,7 +121,7 @@ export default function ResetPasswordPage() {
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
                 <h1 className="text-2xl font-black text-white mb-2">Set New Password</h1>
-                <p style={{ fontSize: 13, color: '#777', lineHeight: 1.5 }}>
+                <p style={{ fontSize: 13, color: 'var(--hd-subtle)', lineHeight: 1.5 }}>
                   Enter a new password for your HoopDiary account.
                 </p>
               </div>
@@ -146,8 +146,8 @@ export default function ResetPasswordPage() {
 
               {error && (
                 <div className="px-4 py-3 rounded-xl"
-                  style={{ background: 'rgba(255,115,81,0.15)', border: '1px solid rgba(255,115,81,0.3)' }}>
-                  <p style={{ fontSize: 13, color: '#ff7351' }}>{error}</p>
+                  style={{ background: 'rgba(248,113,113,0.15)', border: '1px solid rgba(248,113,113,0.3)' }}>
+                  <p style={{ fontSize: 13, color: '#f87171' }}>{error}</p>
                 </div>
               )}
 
@@ -159,7 +159,7 @@ export default function ResetPasswordPage() {
 
               <button type="button" onClick={() => router.replace('/login')}
                 className="w-full py-3 font-black"
-                style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)' }}>
+                style={{ fontSize: 12, color: 'rgba(255,255,255,0.35)' }}>
                 Back to Log In
               </button>
             </form>

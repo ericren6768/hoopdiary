@@ -227,7 +227,7 @@ function SeasonEditInner() {
 
       {/* Header */}
       <div className="relative flex items-center justify-center px-4 pt-14 pb-4 flex-shrink-0">
-        <button onClick={() => router.back()} className="absolute left-4" style={{ color: '#fff' }}>
+        <button onClick={() => router.back()} aria-label="Close" className="hd-tap absolute left-4" style={{ color: '#fff' }}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
         <h1 className="text-xl font-black text-white">{editingKey ? 'Edit Season' : 'New Season'}</h1>
@@ -239,11 +239,11 @@ function SeasonEditInner() {
 
         {/* Team Logo */}
         <div>
-          <p className="text-[10px] font-black tracking-widest mb-3" style={{ color: '#555' }}>
-            TEAM LOGO <span style={{ color: '#333' }}>· OPTIONAL</span>
+          <p className="text-xs font-black tracking-widest mb-3" style={{ color: 'var(--hd-subtle)' }}>
+            TEAM LOGO <span style={{ color: 'var(--hd-subtle)' }}>· OPTIONAL</span>
           </p>
           <div className="flex items-center gap-4">
-            <button onClick={() => logoInputRef.current?.click()}
+            <button onClick={() => logoInputRef.current?.click()} aria-label={logoPreview ? 'Change team logo' : 'Upload team logo'}
               style={{ width: 80, height: 80, borderRadius: 18, overflow: 'hidden', flexShrink: 0, background: 'rgba(255,145,89,0.08)', border: `1.5px dashed ${logoPreview ? 'transparent' : 'rgba(255,145,89,0.3)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
               {logoPreview
                 // eslint-disable-next-line @next/next/no-img-element
@@ -252,14 +252,14 @@ function SeasonEditInner() {
               }
             </button>
             <div>
-              <button onClick={() => logoInputRef.current?.click()} style={{ fontSize: 14, color: ACCENT, fontWeight: 700 }}>
+              <button onClick={() => logoInputRef.current?.click()} className="h-11" style={{ fontSize: 14, color: ACCENT, fontWeight: 700 }}>
                 {logoPreview ? 'Change Logo' : 'Upload Logo'}
               </button>
-              <p style={{ fontSize: 12, color: '#444', marginTop: 3 }}>
+              <p style={{ fontSize: 12, color: 'var(--hd-subtle)', marginTop: 3 }}>
                 {logoPreview ? 'Tap to change' : 'Tap the square to upload'}
               </p>
               {logoPreview && (
-                <button onClick={handleRemoveLogo} style={{ fontSize: 12, color: '#ff5252', marginTop: 4, display: 'block' }}>
+                <button onClick={handleRemoveLogo} className="h-11" style={{ fontSize: 14, color: '#ff5252', display: 'block' }}>
                   Remove
                 </button>
               )}
@@ -270,7 +270,7 @@ function SeasonEditInner() {
 
         {/* Season Name */}
         <div>
-          <p className="text-[10px] font-black tracking-widest mb-2" style={{ color: '#555' }}>SEASON NAME</p>
+          <p className="text-xs font-black tracking-widest mb-2" style={{ color: 'var(--hd-subtle)' }}>SEASON NAME</p>
           <input value={form.name} onChange={e => setF('name', e.target.value)}
             placeholder="e.g. 2025 Spring" maxLength={18}
             className="w-full px-4 py-3.5 rounded-2xl text-white focus:outline-none"
@@ -285,7 +285,7 @@ function SeasonEditInner() {
             style={{ background: editingKey === active ? 'rgba(255,145,89,0.08)' : '#141414', border: `1.5px solid ${editingKey === active ? 'rgba(255,145,89,0.3)' : '#222'}` }}>
             <div>
               <p className="font-black text-white text-left" style={{ fontSize: 14 }}>Active Season</p>
-              <p style={{ fontSize: 11, color: '#555', marginTop: 2 }}>
+              <p className="text-left" style={{ fontSize: 12, color: 'var(--hd-subtle)', marginTop: 2 }}>
                 {editingKey === active ? 'Currently active — games logged here' : 'Tap to set as active season'}
               </p>
             </div>
@@ -303,7 +303,7 @@ function SeasonEditInner() {
           style={{ background: hideOpponents ? 'rgba(255,145,89,0.08)' : '#141414', border: `1.5px solid ${hideOpponents ? 'rgba(255,145,89,0.3)' : '#222'}` }}>
           <div>
             <p className="font-black text-white text-left" style={{ fontSize: 14 }}>Don&apos;t track opponents</p>
-            <p style={{ fontSize: 11, color: '#555', marginTop: 2 }}>
+            <p className="text-left" style={{ fontSize: 12, color: 'var(--hd-subtle)', marginTop: 2 }}>
               For leagues where teams use numbers — opponents won&apos;t appear in the opponents list
             </p>
           </div>
@@ -315,7 +315,7 @@ function SeasonEditInner() {
 
         {/* Team Name */}
         <div>
-          <p className="text-[10px] font-black tracking-widest mb-2" style={{ color: '#555' }}>TEAM NAME <span style={{ color: '#333' }}>· OPTIONAL</span></p>
+          <p className="text-xs font-black tracking-widest mb-2" style={{ color: 'var(--hd-subtle)' }}>TEAM NAME <span style={{ color: 'var(--hd-subtle)' }}>· OPTIONAL</span></p>
           <input value={form.teamName} onChange={e => setF('teamName', e.target.value)}
             placeholder="e.g. City Ballers" maxLength={13}
             className="w-full px-4 py-3.5 rounded-2xl text-white focus:outline-none"
@@ -324,7 +324,7 @@ function SeasonEditInner() {
 
         {/* Jersey Number */}
         <div>
-          <p className="text-[10px] font-black tracking-widest mb-2" style={{ color: '#555' }}>JERSEY NUMBER <span style={{ color: '#333' }}>· OPTIONAL</span></p>
+          <p className="text-xs font-black tracking-widest mb-2" style={{ color: 'var(--hd-subtle)' }}>JERSEY NUMBER <span style={{ color: 'var(--hd-subtle)' }}>· OPTIONAL</span></p>
           <input value={form.jerseyNumber} onChange={e => setF('jerseyNumber', e.target.value.replace(/\D/g, '').slice(0, 2))}
             placeholder="e.g. 23" inputMode="numeric"
             className="w-full px-4 py-3.5 rounded-2xl text-white focus:outline-none"
@@ -333,34 +333,34 @@ function SeasonEditInner() {
 
         {/* Date Range */}
         <div>
-          <p className="text-[10px] font-black tracking-widest mb-2" style={{ color: '#555' }}>DATE RANGE <span style={{ color: '#333' }}>· OPTIONAL</span></p>
+          <p className="text-xs font-black tracking-widest mb-2" style={{ color: 'var(--hd-subtle)' }}>DATE RANGE <span style={{ color: 'var(--hd-subtle)' }}>· OPTIONAL</span></p>
           <div className="flex gap-2">
             <div className="flex-1">
-              <p className="text-[10px] font-black tracking-widest mb-1.5" style={{ color: '#3a3a3a' }}>START</p>
+              <p className="text-xs font-black tracking-widest mb-1.5" style={{ color: 'var(--hd-subtle)' }}>START</p>
               <input type="date" value={form.startDate} onChange={e => setF('startDate', e.target.value)}
-                className="w-full px-3 py-3 rounded-xl text-white focus:outline-none"
-                style={{ background: '#141414', border: '1px solid #222', fontSize: 13, colorScheme: 'dark' }} />
+                className="w-full min-w-0 px-2 py-3 rounded-xl text-white focus:outline-none"
+                style={{ background: '#141414', border: '1px solid #222', fontSize: 16, colorScheme: 'dark' }} />
             </div>
             <div className="flex-1">
-              <p className="text-[10px] font-black tracking-widest mb-1.5" style={{ color: '#3a3a3a' }}>END</p>
+              <p className="text-xs font-black tracking-widest mb-1.5" style={{ color: 'var(--hd-subtle)' }}>END</p>
               <input type="date" value={form.endDate} onChange={e => setF('endDate', e.target.value)}
-                className="w-full px-3 py-3 rounded-xl text-white focus:outline-none"
-                style={{ background: '#141414', border: '1px solid #222', fontSize: 13, colorScheme: 'dark' }} />
+                className="w-full min-w-0 px-2 py-3 rounded-xl text-white focus:outline-none"
+                style={{ background: '#141414', border: '1px solid #222', fontSize: 16, colorScheme: 'dark' }} />
             </div>
           </div>
         </div>
 
         {/* Icon picker */}
         <div>
-          <p className="text-[10px] font-black tracking-widest mb-1" style={{ color: '#555' }}>
-            ICON {logoPreview && <span style={{ color: '#3a3a3a' }}>· FALLBACK WHEN NO LOGO</span>}
+          <p className="text-xs font-black tracking-widest mb-1" style={{ color: 'var(--hd-subtle)' }}>
+            ICON {logoPreview && <span style={{ color: 'var(--hd-subtle)' }}>· FALLBACK WHEN NO LOGO</span>}
           </p>
-          <div className="grid grid-cols-7 gap-2 mt-2">
+          <div className="grid grid-cols-5 gap-2 mt-2">
             {ICON_KEYS.map(key => (
-              <button key={key} onClick={() => setF('icon', key)}
+              <button key={key} onClick={() => setF('icon', key)} aria-label={`${key.replace('-', ' ')} icon`} aria-pressed={form.icon === key}
                 className="flex items-center justify-center rounded-xl"
-                style={{ aspectRatio: '1', background: form.icon === key ? 'rgba(255,145,89,0.15)' : '#141414', border: `1.5px solid ${form.icon === key ? ACCENT : '#222'}`, padding: 8 }}>
-                <SeasonIconSVG icon={key} color={form.icon === key ? ACCENT : '#555'} size={20} />
+                style={{ height: 48, background: form.icon === key ? 'rgba(255,145,89,0.15)' : '#141414', border: `1.5px solid ${form.icon === key ? ACCENT : '#222'}`, padding: 8 }}>
+                <SeasonIconSVG icon={key} color={form.icon === key ? ACCENT : 'var(--hd-muted)'} size={20} />
               </button>
             ))}
           </div>
@@ -390,12 +390,12 @@ function SeasonEditInner() {
                 <p style={{ fontSize: 13, color: '#ff7070' }}>· Team logo</p>
               )}
             </div>
-            <p className="mt-2" style={{ fontSize: 12, color: '#555' }}>This cannot be undone.</p>
+            <p className="mt-2" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>This cannot be undone.</p>
             <button onClick={exportSeason} className="flex items-center gap-1.5 mt-3" style={{ fontSize: 12, color: '#4caf50', fontWeight: 700 }}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               Export backup first
             </button>
-            <p className="mt-4 mb-1.5" style={{ fontSize: 12, color: '#666' }}>
+            <p className="mt-4 mb-1.5" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>
               Type <span className="font-black" style={{ color: '#fff' }}>{editingKey}</span> to confirm:
             </p>
             <input
@@ -403,12 +403,12 @@ function SeasonEditInner() {
               onChange={e => setDeleteConfirmInput(e.target.value)}
               placeholder={editingKey}
               className="w-full px-3 py-2.5 rounded-xl text-white focus:outline-none"
-              style={{ background: '#111', border: '1px solid rgba(255,82,82,0.3)', fontSize: 14 }}
+              style={{ background: '#111', border: '1px solid rgba(255,82,82,0.3)', fontSize: 16 }}
             />
             <div className="flex gap-2 mt-3">
               <button onClick={() => { setShowDeleteConfirm(false); setDeleteConfirmInput('') }}
                 className="flex-1 py-3 rounded-xl font-black text-sm"
-                style={{ background: '#1a1a1a', color: '#666' }}>
+                style={{ background: '#1a1a1a', color: 'var(--hd-subtle)' }}>
                 Cancel
               </button>
               <button
@@ -602,11 +602,11 @@ function LogoCropper({ src, onConfirm, onCancel }: {
         />
       </div>
       <div className="flex items-center gap-3 mt-5 w-full px-10" style={{ maxWidth: CROP_SIZE + 80 }}>
-        <span style={{ fontSize: 18, color: '#555', lineHeight: 1 }}>−</span>
+        <span style={{ fontSize: 18, color: 'var(--hd-subtle)', lineHeight: 1 }}>−</span>
         <input type="range" min={0} max={100} step={1} value={sliderVal}
           onChange={e => handleSlider(parseInt(e.target.value))}
           className="flex-1" style={{ accentColor: ACCENT }} />
-        <span style={{ fontSize: 18, color: '#555', lineHeight: 1 }}>+</span>
+        <span style={{ fontSize: 18, color: 'var(--hd-subtle)', lineHeight: 1 }}>+</span>
       </div>
       <div className="flex gap-3 mt-6 w-full px-6" style={{ maxWidth: CROP_SIZE + 80 }}>
         <button onClick={onCancel} className="flex-1 py-3.5 rounded-2xl font-black" style={{ background: '#1a1a1a', color: '#888' }}>Cancel</button>

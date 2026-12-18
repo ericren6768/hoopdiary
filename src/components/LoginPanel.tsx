@@ -112,7 +112,7 @@ export default function LoginPanel() {
             <span style={{ color: '#ff9159' }}><BasketballIcon size={28} strokeWidth={2} /></span>
             <span className="font-black text-white" style={{ fontSize: 26, letterSpacing: -0.5 }}>HoopDiary</span>
           </div>
-          <p className="hd-eyebrow" style={{ fontSize: 9 }}>
+          <p className="hd-eyebrow" style={{ fontSize: 12 }}>
             TRACK YOUR BASKETBALL GROWTH
           </p>
         </div>
@@ -145,7 +145,7 @@ export default function LoginPanel() {
                 Check <span style={{ color: '#4ade80' }}>{email}</span> and follow the link to reset your password.
               </p>
               <button onClick={() => setResetSent(false)}
-                className="font-bold mt-1" style={{ fontSize: 11, color: 'var(--hd-muted)' }}>
+                className="font-bold mt-1" style={{ fontSize: 12, color: 'var(--hd-muted)' }}>
                 Back to Log In
               </button>
             </div>
@@ -168,7 +168,7 @@ export default function LoginPanel() {
                 {mode === 'login' && (
                   <button type="button" onClick={handleReset} disabled={submitting}
                     className="w-full text-right mt-2 font-bold"
-                    style={{ fontSize: 11, color: 'var(--hd-muted)' }}>
+                    style={{ fontSize: 12, color: 'var(--hd-muted)' }}>
                     Forgot password?
                   </button>
                 )}
@@ -176,8 +176,8 @@ export default function LoginPanel() {
 
               {error && (
                 <div className="px-4 py-3 rounded-xl"
-                  style={{ background: 'rgba(255,115,81,0.15)', border: '1px solid rgba(255,115,81,0.3)' }}>
-                  <p style={{ fontSize: 13, color: '#ff7351' }}>{error}</p>
+                  style={{ background: 'rgba(248,113,113,0.15)', border: '1px solid rgba(248,113,113,0.3)' }}>
+                  <p style={{ fontSize: 13, color: '#f87171' }}>{error}</p>
                 </div>
               )}
 
@@ -191,7 +191,7 @@ export default function LoginPanel() {
 
           <div className="flex items-center gap-3 my-4">
             <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.08)' }} />
-            <span className="font-bold tracking-widest" style={{ fontSize: 10, color: 'var(--hd-subtle)' }}>OR</span>
+            <span className="font-bold tracking-widest" style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>OR</span>
             <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.08)' }} />
           </div>
 
@@ -203,7 +203,7 @@ export default function LoginPanel() {
           </button>
 
           <p className="text-center mt-5 font-black tracking-widest"
-            style={{ fontSize: 9, color: 'var(--hd-subtle)' }}>
+            style={{ fontSize: 12, color: 'var(--hd-subtle)' }}>
             BY CONTINUING YOU AGREE TO OUR TERMS &amp; PRIVACY POLICY
           </p>
         </div>

@@ -611,7 +611,7 @@ function Stat({
   return (
     <div className="px-3 py-4 text-center">
       <p className="text-2xl font-black leading-none">{value}</p>
-      <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-white/55">
+      <p className="mt-1 text-xs font-black uppercase tracking-widest text-white/55">
         {label}
       </p>
     </div>

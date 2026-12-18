@@ -116,12 +116,17 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id: gameId } = await params
   const body = await req.json()
-  const { token, shots, myTeamScore, opponentScore } = body
+  const { token, shots, removedShotIds, myTeamScore, opponentScore } = body
   if (!Array.isArray(shots) && shots !== undefined) {
     return NextResponse.json({ error: 'Invalid shots' }, { status: 400 })
   }
   if (Array.isArray(shots) && shots.length > MAX_SHARED_SHOTS) {
     return NextResponse.json({ error: 'Too many shots' }, { status: 413 })
+  }
+  if (removedShotIds !== undefined && (
+    !Array.isArray(removedShotIds) || removedShotIds.length > MAX_SHARED_SHOTS || !removedShotIds.every(id => parseLimitedString(id, 120))
+  )) {
+    return NextResponse.json({ error: 'Invalid removed shots' }, { status: 400 })
   }
 
   const resolved = await resolveToken(token, gameId)
@@ -156,22 +161,24 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: 'Invalid shots' }, { status: 400 })
     }
 
-    Object.assign(updateData, gameSummaryToRow(calculateGameSummary(shotActions)))
+    // Add and remove individual shots; the owner may be recording too. Existing ids
+    // are left alone, so a link can never alter shots that belong to another game.
+    if (shotRows.length > 0) {
+      const { error } = await supabaseAdmin.from('shots').upsert(shotRows, { onConflict: 'id', ignoreDuplicates: true })
+      if (error) return NextResponse.json({ error: 'Failed to save shots' }, { status: 500 })
+    }
+    if (removedShotIds?.length > 0) {
+      const { error } = await supabaseAdmin.from('shots').delete().eq('game_id', gameId).eq('user_id', ownerUid).in('id', removedShotIds)
+      if (error) return NextResponse.json({ error: 'Failed to save shots' }, { status: 500 })
+    }
+    const { data: stored, error: storedError } = await supabaseAdmin.from('shots').select('*').eq('game_id', gameId).eq('user_id', ownerUid)
+    if (storedError) return NextResponse.json({ error: 'Failed to save shots' }, { status: 500 })
+    Object.assign(updateData, gameSummaryToRow(calculateGameSummary((stored ?? []).map(shotRowToAction) as ShotAction[])))
   }
 
   if (Object.keys(updateData).length > 0) {
-    await supabaseAdmin.from('games').update(updateData).eq('id', gameId).eq('user_id', ownerUid)
-  }
-
-  if (Array.isArray(shots)) {
-    const shotRows = shots
-      .filter((s): s is Record<string, unknown> => s != null && typeof s === 'object' && !Array.isArray(s))
-      .map((s: Record<string, unknown>) => shotActionToRow(s, gameId, ownerUid))
-      .filter((s): s is NonNullable<ReturnType<typeof shotActionToRow>> => s != null)
-    await supabaseAdmin.from('shots').delete().eq('game_id', gameId).eq('user_id', ownerUid)
-    if (shotRows.length > 0) {
-      await supabaseAdmin.from('shots').insert(shotRows)
-    }
+    const { error } = await supabaseAdmin.from('games').update(updateData).eq('id', gameId).eq('user_id', ownerUid)
+    if (error) return NextResponse.json({ error: 'Failed to save game' }, { status: 500 })
   }
 
   return NextResponse.json({ ok: true })

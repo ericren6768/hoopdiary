@@ -23,7 +23,7 @@ export interface SeasonMeta {
 
 type ShotRow = Record<string, unknown> & { game_id: string }
 type PendingGameOp =
-  | { type: 'upsert'; game: GameRecord }
+  | { type: 'upsert'; game: GameRecord; removedShotIds?: string[] }
   | { type: 'delete'; gameId: string }
 
 const SHOT_ROWS_PAGE_SIZE = 1000
@@ -111,8 +111,22 @@ function gameIdForOp(op: PendingGameOp): string {
 
 function queueGameOp(userId: string, op: PendingGameOp): void {
   const gameId = gameIdForOp(op)
-  const ops = readPendingGameOps(userId).filter(existing => gameIdForOp(existing) !== gameId)
-  writePendingGameOps(userId, [...ops, op])
+  const ops = readPendingGameOps(userId)
+  const previous = ops.find(existing => gameIdForOp(existing) === gameId)
+  let next = op
+  if (op.type === 'upsert' && previous?.type === 'upsert') {
+    // Keep removals that have not reached the cloud yet.
+    const kept = new Set(op.game.shots.map(s => s.id))
+    const removed = new Set([...(previous.removedShotIds ?? []), ...(op.removedShotIds ?? [])])
+    next = { ...op, removedShotIds: [...removed].filter(id => !kept.has(id)) }
+  }
+  writePendingGameOps(userId, [...ops.filter(existing => gameIdForOp(existing) !== gameId), next])
+}
+
+function dequeueGameOp(userId: string, done: PendingGameOp): void {
+  // A newer change to the same game may have replaced this op while it was in flight.
+  const doneJson = JSON.stringify(done)
+  writePendingGameOps(userId, readPendingGameOps(userId).filter(op => JSON.stringify(op) !== doneJson))
 }
 
 function pendingUpsertIds(userId: string): Set<string> {
@@ -250,17 +264,19 @@ function rowToGameRecord(row: Record<string, unknown>, shots: Record<string, unk
 
 // ── CRUD ──────────────────────────────────────────────────────────────────────
 
-async function remoteUpsertGame(userId: string, game: GameRecord): Promise<void> {
+// Shots are only ever added or updated here. A shot is deleted only when the user
+// removed it, so a stale or shot-less copy of a game cannot erase cloud records.
+async function remoteUpsertGame(userId: string, game: GameRecord, removedShotIds: string[]): Promise<void> {
   const sb = getSupabase()
 
-  const { error: gameErr } = await sb.from('games').upsert(gameRecordToRow(userId, game))
+  const row = gameRecordToRow(userId, game)
+  // Stats are written last, from the shots that are actually stored.
+  for (const key of Object.keys(gameSummaryToRow(emptyGameSummary()))) delete row[key]
+  const { error: gameErr } = await sb.from('games').upsert(row)
   if (gameErr) throw gameErr
 
-  // Replace all shots for this game
-  await sb.from('shots').delete().eq('game_id', game.id)
-
   if (game.shots.length > 0) {
-    const { error: shotsErr } = await sb.from('shots').insert(
+    const { error: shotsErr } = await sb.from('shots').upsert(
       game.shots.map(s => ({
         id:      s.id,
         game_id: game.id,
@@ -277,6 +293,19 @@ async function remoteUpsertGame(userId: string, game: GameRecord): Promise<void>
     )
     if (shotsErr) throw shotsErr
   }
+
+  if (removedShotIds.length > 0) {
+    const { error: removeErr } = await sb.from('shots').delete().eq('game_id', game.id).in('id', removedShotIds)
+    if (removeErr) throw removeErr
+  }
+
+  const stored = await fetchShotRowsForGames(sb, userId, [game.id])
+  const { error: statsErr } = await sb
+    .from('games')
+    .update(gameSummaryToRow(calculateGameSummary(stored.map(shotRowToAction))))
+    .eq('id', game.id)
+    .eq('user_id', userId)
+  if (statsErr) throw statsErr
 }
 
 async function remoteDeleteGame(userId: string, gameId: string): Promise<void> {
@@ -288,31 +317,47 @@ async function remoteDeleteGame(userId: string, gameId: string): Promise<void> {
   if (error) throw error
 }
 
-export async function syncPendingGames(userId = uid()): Promise<void> {
-  if (!userId || isOffline()) return
-  const ops = readPendingGameOps(userId)
-  if (ops.length === 0) return
-
-  const remaining = [...ops]
-  while (remaining.length > 0) {
-    const op = remaining[0]
-    if (op.type === 'upsert') await remoteUpsertGame(userId, op.game)
+async function drainPendingGames(userId: string): Promise<void> {
+  for (let op = readPendingGameOps(userId)[0]; op; op = readPendingGameOps(userId)[0]) {
+    if (op.type === 'upsert') await remoteUpsertGame(userId, op.game, op.removedShotIds ?? [])
     else await remoteDeleteGame(userId, op.gameId)
-    remaining.shift()
-    writePendingGameOps(userId, remaining)
+    dequeueGameOp(userId, op)
   }
 }
 
-export async function upsertGame(game: GameRecord): Promise<void> {
+let activeSync: Promise<void> | null = null
+
+// One sync at a time: overlapping writes of the same game can lose shots.
+export async function syncPendingGames(userId = uid()): Promise<void> {
+  if (!userId) return
+  while (activeSync) await activeSync
+  if (isOffline() || readPendingGameOps(userId).length === 0) return
+  activeSync = drainPendingGames(userId).finally(() => { activeSync = null })
+  await activeSync
+}
+
+export async function upsertGame(game: GameRecord, removedShotIds: string[] = []): Promise<void> {
   const u = uid()
   if (!u) return
   cacheUpsertGame(u, game)
-  queueGameOp(u, { type: 'upsert', game })
+  queueGameOp(u, { type: 'upsert', game, removedShotIds })
 
   try {
     await syncPendingGames(u)
   } catch {
     // Keep the local copy and pending operation for the next online session.
+  }
+}
+
+// null means the cloud could not be checked.
+export async function hasCloudShots(userId: string, gameId: string): Promise<boolean | null> {
+  if (isOffline()) return null
+  try {
+    const { data, error } = await getSupabase()
+      .from('shots').select('id').eq('game_id', gameId).eq('user_id', userId).limit(1)
+    return error || !data ? null : data.length > 0
+  } catch {
+    return null
   }
 }
 
